@@ -55,12 +55,11 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
   const quickAppliances = DEFAULT_APPLIANCES.filter((a) => QUICK_IDS.includes(a.id))
 
   const billEstimate = useMemo(() => {
-    const monthlyKwh = Math.max(20, monthlyBill / 220)
-    const dailyKwh = monthlyKwh / 30
-    const inverterKva = Math.max(1.2, (dailyKwh * 0.35))
-    const panelsKw = Math.max(1, dailyKwh / 4.5)
-    const batteryKwh = Math.max(2.5, dailyKwh * 0.6)
-    return { monthlyKwh, dailyKwh, inverterKva, panelsKw, batteryKwh }
+    const panelsKw = Math.max(1, monthlyBill / 75000)
+    const monthlySavings = Math.round(monthlyBill * 0.6)
+    const inverterKva = Math.max(1.5, Math.ceil(panelsKw * 1.2 * 2) / 2)
+    const batteryKwh = Math.max(2.5, panelsKw * 4)
+    return { panelsKw, monthlySavings, inverterKva, batteryKwh }
   }, [monthlyBill])
 
   const orderBundle = () => {
@@ -74,9 +73,9 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
     "Hello Acunon Global Services, I used your quick solar estimate.",
     "",
     `Monthly electricity/fuel spend: ${formatNaira(monthlyBill)}`,
-    `Estimated daily use: ${billEstimate.dailyKwh.toFixed(1)} kWh`,
+    `Estimated system size: ${billEstimate.panelsKw.toFixed(1)} kW`,
+    `Estimated monthly savings: ${formatNaira(billEstimate.monthlySavings)}`,
     `Suggested inverter: ${billEstimate.inverterKva.toFixed(1)} kVA`,
-    `Suggested solar panels: ${billEstimate.panelsKw.toFixed(1)} kW`,
     `Suggested battery: ${billEstimate.batteryKwh.toFixed(1)} kWh`,
     "",
     "Please recommend the right setup and full quote."
@@ -88,7 +87,7 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
   }
 
   const view = mode === 'bill'
-    ? { load: `${billEstimate.dailyKwh.toFixed(1)} kWh/day`, inverter: `${billEstimate.inverterKva.toFixed(1)} kVA`, battery: `${billEstimate.batteryKwh.toFixed(1)} kWh`, panels: `${billEstimate.panelsKw.toFixed(1)} kW`, price: null as number | null }
+    ? { load: `${formatNaira(billEstimate.monthlySavings)}/mo`, inverter: `${billEstimate.inverterKva.toFixed(1)} kVA`, battery: `${billEstimate.batteryKwh.toFixed(1)} kWh`, panels: `${billEstimate.panelsKw.toFixed(1)} kW`, price: null as number | null }
     : { load: `${result.totalWatts.toLocaleString()}W`, inverter: `${(result.inverterVa / 1000).toFixed(1)}kVA`, battery: `${(result.nominalWh / 1000).toFixed(1)}kWh`, panels: `${result.arrayWatts.toLocaleString()}W`, price: result.totalPrice }
 
   return (
@@ -151,9 +150,9 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
                 <div className="mt-2 flex justify-between text-[10px] text-white/40"><span>{formatNaira(20000)}</span><span>{formatNaira(500000)}</span></div>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
-                <Metric icon={<Zap className="h-4 w-4" />} label="Daily Use" value={`${billEstimate.dailyKwh.toFixed(1)} kWh`} />
+                <Metric icon={<Sun className="h-4 w-4" />} label="System Size" value={`${billEstimate.panelsKw.toFixed(1)} kW`} />
+                <Metric icon={<Zap className="h-4 w-4" />} label="Monthly Savings" value={formatNaira(billEstimate.monthlySavings)} />
                 <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Inverter" value={`${billEstimate.inverterKva.toFixed(1)} kVA`} />
-                <Metric icon={<Sun className="h-4 w-4" />} label="Panels" value={`${billEstimate.panelsKw.toFixed(1)} kW`} />
                 <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Battery" value={`${billEstimate.batteryKwh.toFixed(1)} kWh`} />
               </div>
               <ShineButton type="submit" variant="whatsapp" className="w-full !py-3.5"><MessageCircle className="h-4 w-4" /> Send This Estimate on WhatsApp</ShineButton>
@@ -166,7 +165,7 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
           <h3 className="mt-2 font-display text-xl font-extrabold text-white">Simple estimate for your needs</h3>
 
           <div className="mt-5 grid grid-cols-2 gap-2.5">
-            <Metric icon={<Zap className="h-4 w-4" />} label={mode === 'bill' ? 'Daily Use' : 'Total Load'} value={view.load} />
+            <Metric icon={<Zap className="h-4 w-4" />} label={mode === 'bill' ? 'Monthly Savings' : 'Total Load'} value={view.load} />
             <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Inverter" value={view.inverter} />
             <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Battery" value={view.battery} />
             <Metric icon={<Sun className="h-4 w-4" />} label="Solar Panels" value={view.panels} />

@@ -17,14 +17,13 @@ export function EstimatePage() {
   const [notes, setNotes] = useState('')
 
   const rec = useMemo(() => {
-    const monthlyKwh = Math.max(20, bill / 220)
-    const dailyKwh = monthlyKwh / 30
-    const inverterKva = Math.max(1.5, Math.ceil((dailyKwh * 0.35) * 2) / 2)
-    const panelsKw = Math.max(1, (dailyKwh / 4.5))
-    const batteryKwh = Math.max(2.5, dailyKwh * 0.6)
+    const panelsKw = Math.max(1, bill / 75000)
+    const monthlySavings = Math.round(bill * 0.6)
+    const inverterKva = Math.max(1.5, Math.ceil(panelsKw * 1.2 * 2) / 2)
+    const batteryKwh = Math.max(2.5, panelsKw * 4)
     const low = inverterKva * 220000
     const high = inverterKva * 360000 + batteryKwh * 40000
-    return { dailyKwh, inverterKva, panelsKw, batteryKwh, low, high }
+    return { monthlySavings, inverterKva, panelsKw, batteryKwh, low, high }
   }, [bill])
 
   const submit = (e: FormEvent) => {
@@ -37,6 +36,7 @@ export function EstimatePage() {
       `Location: ${location || 'Not provided'}`,
       `Property: ${property}`,
       `Monthly power bill: ${formatNaira(bill)}`,
+      `Estimated monthly savings: ${formatNaira(rec.monthlySavings)}`,
       `Backup needed: ${backup}`,
       `Appliances to power: ${appliances}`,
       notes ? `Notes: ${notes}` : '',
@@ -97,7 +97,7 @@ export function EstimatePage() {
             <div className="glass rounded-2xl p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Inverter</div><div className="mt-1 font-display text-xl font-extrabold text-white">{rec.inverterKva.toFixed(1)} kVA</div></div>
             <div className="glass rounded-2xl p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Solar Panels</div><div className="mt-1 font-display text-xl font-extrabold text-white">{rec.panelsKw.toFixed(1)} kW</div></div>
             <div className="glass rounded-2xl p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Battery</div><div className="mt-1 font-display text-xl font-extrabold text-white">{rec.batteryKwh.toFixed(1)} kWh</div></div>
-            <div className="glass rounded-2xl p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Daily Use</div><div className="mt-1 font-display text-xl font-extrabold text-white">{rec.dailyKwh.toFixed(1)} kWh</div></div>
+            <div className="glass rounded-2xl p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Monthly Savings</div><div className="mt-1 font-display text-xl font-extrabold text-[#5ee68d]">{formatNaira(rec.monthlySavings)}</div></div>
           </div>
           <div className="mt-5 rounded-2xl border border-[#f0b030]/25 bg-[#f0b030]/10 p-4">
             <div className="text-xs text-white/60">Estimated budget range</div>
