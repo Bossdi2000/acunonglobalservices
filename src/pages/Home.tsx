@@ -4,35 +4,32 @@ import {
   ArrowRight,
   Calculator,
   Check,
+  ChevronDown,
   Copy,
   MapPin,
   MessageCircle,
   Navigation,
   Phone,
-  ShieldCheck,
   ShoppingBag,
-  Truck,
 } from 'lucide-react'
-import { formatNaira } from '../lib/config'
 import { FEATURED_IDS } from '../lib/data'
 import { useStore } from '../lib/store'
 import { Link } from '../lib/router'
-import { ProductCard, ProductRowCard } from '../components/ProductCard'
-import { GlassCard, Pill, Reveal, SectionHeader, ShineButton } from '../components/ui'
+import { ProductRowCard } from '../components/ProductCard'
+import { GlassCard, Reveal, SectionHeader, ShineButton } from '../components/ui'
 import { SolarCalculator } from '../components/SolarCalculator'
-import { useCart } from '../lib/CartContext'
 
 const CAT_ICON: Record<string, string> = {
-  'solar-panels': '☀',
+  'solar-panels': '☀️',
   inverters: '⚡',
   batteries: '🔋',
   'power-stations': '🔌',
   'solar-fans': '🌀',
   lighting: '💡',
-  'cctv-security': '🛡',
+  'cctv-security': '📷',
   'complete-kits': '📦',
-  'controllers-extras': '🎛',
-  appliances: '🔥',
+  'controllers-extras': '⚙️',
+  appliances: '🏠',
 }
 
 export function Home() {
@@ -42,9 +39,7 @@ export function Home() {
   const s = data.settings
   const productMap = Object.fromEntries(products.map((p) => [p.id, p]))
   const [browseFilter, setBrowseFilter] = useState('all')
-  const [dealsTab, setDealsTab] = useState<'popular' | 'new'>('popular')
   const [copied, setCopied] = useState(false)
-  const { addToCart } = useCart()
 
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address)}`
   const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(s.address)}&t=&z=15&ie=UTF8&iwloc=&output=embed`
@@ -62,59 +57,58 @@ export function Home() {
   const featured = FEATURED_IDS.map((id) => productMap[id]).filter(Boolean)
   const browseProducts =
     browseFilter === 'all' ? products.filter((p) => p.category === 'solar-panels' || p.category === 'inverters').slice(0, 8) : products.filter((p) => p.category === browseFilter).slice(0, 8)
-  const dealProducts = dealsTab === 'popular' ? products.filter((p) => p.popular).slice(0, 8) : products.filter((p) => p.isNew).slice(0, 8)
-  const recommended = products.filter((p) => p.popular).slice(0, 6)
   const heroProduct = productMap['panel-650-a'] ?? products[0]
 
   return (
     <div className="pb-safe">
-      <section className="relative mx-auto max-w-7xl px-4 pt-8 sm:px-5 sm:pt-12">
+      <section className="relative mx-auto max-w-7xl overflow-hidden px-4 pt-8 sm:px-5 sm:pt-12">
         <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65 }}
+            className="relative overflow-hidden rounded-[2rem] p-5 sm:p-8"
           >
-            <h1 className="font-display text-[2.1rem] font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              {(() => {
-                const words = s.heroTitle.split(' ')
-                const goldStart = Math.max(0, words.length - 2)
-                return words.map((w, i) => (
-                  <span key={i} className={i >= goldStart ? 'text-gradient-gold' : ''}>
-                    {w}{i < words.length - 1 ? ' ' : ''}
-                  </span>
-                ))
-              })()}
-            </h1>
-            <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">
-              {s.heroSubtitle}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/shop" className="w-full min-[420px]:w-auto">
-                <ShineButton variant="gold" className="w-full !px-7 !py-3.5">
-                  <ShoppingBag className="h-4 w-4" /> Shop Now <ArrowRight className="h-4 w-4" />
-                </ShineButton>
-              </Link>
-              <Link to="/calculator" className="w-full min-[420px]:w-auto">
-                <ShineButton variant="glass" className="w-full !px-7 !py-3.5">
-                  <Calculator className="h-4 w-4 text-[#f8c030]" /> Calculate My Load
-                </ShineButton>
-              </Link>
-            </div>
-            <div className="mt-8 grid max-w-lg grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
-              {[
-                { icon: <ShieldCheck className="h-4 w-4" />, title: 'Genuine Brands', sub: 'Verified warranty' },
-                { icon: <Truck className="h-4 w-4" />, title: 'Nationwide', sub: 'Fast delivery' },
-                { icon: <MessageCircle className="h-4 w-4" />, title: 'WhatsApp Only', sub: 'Direct expert help' },
-              ].map((f) => (
-                <div key={f.title} className="glass flex items-center gap-2.5 rounded-2xl p-2.5 min-[420px]:block min-[420px]:p-3">
-                  <span className="text-[#f8c030]">{f.icon}</span>
-                  <div>
-                    <div className="text-xs font-bold text-white">{f.title}</div>
-                    <div className="text-[10px] text-white/50">{f.sub}</div>
-                  </div>
-                </div>
-              ))}
+            <video
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster="/products/solar-650w-a.jpg"
+            >
+              <source src="https://videos.pexels.com/video-files/8853517/8853517-hd_1920_1080_24fps.mp4" type="video/mp4" />
+            </video>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a0d08]/92 via-[#0a0d08]/78 to-[#0a0d08]/45" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(240,176,48,0.18),transparent_55%)]" />
+            <div className="relative">
+              <h1 className="font-display text-[2.1rem] font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                {(() => {
+                  const words = s.heroTitle.split(' ')
+                  const goldStart = Math.max(0, words.length - 2)
+                  return words.map((w, i) => (
+                    <span key={i} className={i >= goldStart ? 'text-gradient-gold' : ''}>
+                      {w}{i < words.length - 1 ? ' ' : ''}
+                    </span>
+                  ))
+                })()}
+              </h1>
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+                {s.heroSubtitle}
+              </p>
+              <div className="mt-7 flex gap-2.5">
+                <Link to="/shop" className="flex-1">
+                  <ShineButton variant="gold" className="w-full !px-4 !py-3 text-xs sm:text-sm">
+                    <ShoppingBag className="h-4 w-4" /> Shop Now
+                  </ShineButton>
+                </Link>
+                <Link to="/calculator" className="flex-1">
+                  <ShineButton variant="glass" className="w-full !px-4 !py-3 text-xs sm:text-sm">
+                    <Calculator className="h-4 w-4 text-[#f8c030]" /> Calculate Load
+                  </ShineButton>
+                </Link>
+              </div>
             </div>
           </motion.div>
 
@@ -145,32 +139,9 @@ export function Home() {
                   className="relative h-full w-full object-contain p-2"
                 />
               </div>
-              <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <div className="text-xs text-white/55">{heroProduct?.name ?? 'Featured Solar Product'}</div>
-                  <div className="mt-1 flex items-baseline gap-2">
-                    <span className="font-display text-2xl font-extrabold text-[#f8c030]">
-                      {formatNaira(heroProduct?.price ?? 0)}
-                    </span>
-                    {heroProduct?.originalPrice && (
-                      <span className="text-xs text-white/40 line-through">
-                        {formatNaira(heroProduct.originalPrice)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.96 }}
-                  onClick={() => heroProduct && addToCart(heroProduct.id)}
-                  className="shine-btn rounded-full bg-gradient-to-r from-[#f8c030] to-[#d99512] px-4 py-2.5 text-xs font-bold text-[#141006] glow-gold"
-                >
-                  + Add to Cart
-                </motion.button>
-              </div>
               <div className="mt-4 flex items-center gap-2 rounded-2xl border border-[#25d366]/25 bg-[#25d366]/10 p-3 text-xs text-white/80">
                 <MessageCircle className="h-4 w-4 shrink-0 text-[#5ee68d]" />
-                <span>Order & pay directly on WhatsApp — no account needed.</span>
+                <span>{heroProduct?.name ?? 'Featured Solar Product'} — message us on WhatsApp for today’s deal.</span>
               </div>
             </GlassCard>
           </motion.div>
@@ -197,20 +168,26 @@ export function Home() {
 
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5">
         <Reveal>
-          <SectionHeader eyebrow="Catalog" title="Browse Items" subtitle="Filter by category and find exactly what your setup needs." />
-          <div className="no-scrollbar mb-6 flex gap-2 overflow-x-auto pb-1">
-            {[
-              { slug: 'all', name: 'All Equipment' },
-              ...categories.slice(0, 7).map((c) => ({ slug: c.slug, name: c.name })),
-            ].map((f) => (
-              <Pill key={f.slug} active={browseFilter === f.slug} onClick={() => setBrowseFilter(f.slug)}>
-                {f.name}
-              </Pill>
-            ))}
+          <SectionHeader eyebrow="Catalog" title="Browse Items" subtitle="Pick a category and browse matching products." />
+          <div className="mb-6 max-w-md">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-white/55">Category</label>
+            <div className="relative">
+              <select
+                value={browseFilter}
+                onChange={(e) => setBrowseFilter(e.target.value)}
+                className="glass w-full appearance-none rounded-2xl px-4 py-3 pr-10 text-sm font-semibold text-white focus:border-[#f0b030]/50 focus:outline-none"
+              >
+                <option value="all" className="bg-[#11150e]">All Equipment</option>
+                {categories.map((c) => (
+                  <option key={c.slug} value={c.slug} className="bg-[#11150e]">{c.name}</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#f8c030]" />
+            </div>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-3 sm:-mx-5 sm:px-5">
             {browseProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <ProductRowCard key={p.id} product={p} />
             ))}
           </div>
         </Reveal>
@@ -251,48 +228,12 @@ export function Home() {
           </div>
         </Reveal>
       </section>
-
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5">
-        <Reveal>
-          <SectionHeader
-            eyebrow="Curated"
-            title="Recommended For Your Setup"
-            subtitle="Popular picks to get you started with confidence."
-          />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {recommended.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </Reveal>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5">
-        <Reveal>
-          <SectionHeader
-            eyebrow="Offers"
-            title="Featured Deals & New Equipment"
-            action={
-              <div className="flex gap-2">
-                <Pill active={dealsTab === 'popular'} onClick={() => setDealsTab('popular')}>Popular</Pill>
-                <Pill active={dealsTab === 'new'} onClick={() => setDealsTab('new')}>New Arrivals</Pill>
-              </div>
-            }
-          />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {dealProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </Reveal>
-      </section>
-
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5">
         <Reveal>
           <SectionHeader
             eyebrow="Smart Sizing"
-            title="Calculate Load before buying"
-            subtitle="Add your appliances or enter your watts — we size your inverter, battery bank and solar panels and explain why."
+            title="Quick Load Calculator"
+            subtitle="Pick a few appliances and get a simple system recommendation."
           />
           <SolarCalculator compact />
         </Reveal>

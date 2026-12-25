@@ -190,13 +190,6 @@ export function Header() {
                     {c.shortName}
                   </Link>
                 ))}
-                <Link
-                  to="/admin"
-                  onClick={() => setMenuOpen(false)}
-                  className="glass rounded-full border border-[#f0b030]/35 px-3 py-1.5 text-xs font-semibold text-[#f8c030]"
-                >
-                  Admin Dashboard
-                </Link>
               </div>
             </div>
           </motion.div>
