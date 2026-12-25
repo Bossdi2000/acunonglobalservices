@@ -44,7 +44,7 @@ export function BottomNav() {
           badge={count}
         />
         <a
-          href={waLink(`Hi ${data.settings.name}, I would like to enquire about solar equipment.`)}
+          href={waLink(`Hello ${data.settings.name}, I need help choosing solar equipment.\n\nMy monthly electricity/fuel spend is about: \nLocation: \nWhat I want to power: `)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex flex-col items-center gap-1 rounded-2xl py-1 text-[#5ee68d] transition-opacity active:opacity-75"
@@ -115,7 +115,7 @@ export function WhatsAppFab() {
   const { data } = useStore()
   return (
     <motion.a
-      href={waLink(`Hi ${data.settings.shortName}, I need help choosing solar equipment.`)}
+      href={waLink(`Hello ${data.settings.name}, I need help with a solar setup.\n\n1. Monthly electricity/fuel spend: \n2. Location: \n3. Appliances to power: \n4. Preferred backup hours: `)}
       target="_blank"
       rel="noopener noreferrer"
       whileHover={{ scale: 1.08 }}

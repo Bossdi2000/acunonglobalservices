@@ -4,7 +4,10 @@ import {
   ArrowRight,
   Calculator,
   Check,
+  ClipboardList,
   Copy,
+  HelpCircle,
+  Images,
   MapPin,
   Navigation,
   Phone,
@@ -210,6 +213,39 @@ export function Home() {
             subtitle="Pick a few appliances and get a simple system recommendation."
           />
           <SolarCalculator compact />
+        </Reveal>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5">
+        <Reveal>
+          <SectionHeader
+            eyebrow="Here To Help"
+            title="See Our Work, Get an Estimate, Ask an Expert"
+            subtitle="Real installations, a quick personal quote, and answers from our team on WhatsApp."
+          />
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { to: '/installations', icon: Images, label: 'See Solar in Action', desc: 'Browse real installations and case studies.', glow: 'gold' as const },
+              { to: '/estimate', icon: ClipboardList, label: 'Get My Estimate', desc: 'Tell us your monthly spend for a quick quote.', glow: 'green' as const },
+              { to: '/faq', icon: HelpCircle, label: 'Ask an Expert', desc: 'Read answers or send your question directly.', glow: 'gold' as const },
+            ].map((item) => {
+              const Icon = item.icon
+              return (
+                <Link key={item.to} to={item.to}>
+                  <GlassCard className="group h-full p-5 transition-transform hover:-translate-y-1" glow={item.glow}>
+                    <div className="flex items-center justify-between">
+                      <span className="glass flex h-11 w-11 items-center justify-center rounded-2xl text-[#f8c030]">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-white/40 transition-transform group-hover:translate-x-1 group-hover:text-[#f8c030]" />
+                    </div>
+                    <h3 className="mt-4 font-display text-base font-extrabold text-white">{item.label}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-white/55">{item.desc}</p>
+                  </GlassCard>
+                </Link>
+              )
+            })}
+          </div>
         </Reveal>
       </section>
 

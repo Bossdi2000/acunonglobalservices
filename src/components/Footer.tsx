@@ -34,6 +34,9 @@ export function Footer() {
           <nav className="no-scrollbar flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-white/70">
             <Link to="/shop" className="hover:text-[#f8c030]">Shop</Link>
             <Link to="/calculator" className="hover:text-[#f8c030]">Calculator</Link>
+            <Link to="/installations" className="hover:text-[#f8c030]">Installations</Link>
+            <Link to="/estimate" className="hover:text-[#f8c030]">Get Estimate</Link>
+            <Link to="/faq" className="hover:text-[#f8c030]">Ask Expert</Link>
             <Link to="/track-order" className="hover:text-[#f8c030]">Track Order</Link>
             <Link to="/contact" className="hover:text-[#f8c030]">Contact</Link>
             <a href={s.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#f8c030]">
@@ -48,7 +51,7 @@ export function Footer() {
               <Phone className="h-3.5 w-3.5 text-[#f8c030]" /> {s.phone}
             </a>
             <a
-              href={waLink(`Hi ${s.name}, I need help with solar equipment.`)}
+              href={waLink(`Hello ${s.name}, I need help with a solar setup.\n\n1. Monthly electricity/fuel spend: \n2. Location: \n3. Appliances to power: \n4. Preferred backup hours: `)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-[#5ee68d] hover:opacity-80"

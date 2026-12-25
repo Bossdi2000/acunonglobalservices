@@ -70,23 +70,25 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
     navigate('/cart')
   }
 
+  const billMessage = [
+    "Hello Acunon Global Services, I used your quick solar estimate.",
+    "",
+    `Monthly electricity/fuel spend: ${formatNaira(monthlyBill)}`,
+    `Estimated daily use: ${billEstimate.dailyKwh.toFixed(1)} kWh`,
+    `Suggested inverter: ${billEstimate.inverterKva.toFixed(1)} kVA`,
+    `Suggested solar panels: ${billEstimate.panelsKw.toFixed(1)} kW`,
+    `Suggested battery: ${billEstimate.batteryKwh.toFixed(1)} kWh`,
+    "",
+    "Please recommend the right setup and full quote."
+  ].join('\n')
+
   const sendBillEstimate = (e: FormEvent) => {
     e.preventDefault()
-    openWhatsApp([
-      "Hello Acunon Global Services, I used your quick solar estimate.",
-      "",
-      `Monthly electricity/fuel spend: ${formatNaira(monthlyBill)}`,
-      `Estimated daily use: ${billEstimate.dailyKwh.toFixed(1)} kWh`,
-      `Suggested inverter: ${billEstimate.inverterKva.toFixed(1)} kVA`,
-      `Suggested solar panels: ${billEstimate.panelsKw.toFixed(1)} kW`,
-      `Suggested battery: ${billEstimate.batteryKwh.toFixed(1)} kWh`,
-      "",
-      "Please recommend the right setup and full quote."
-    ].join('\n'))
+    openWhatsApp(billMessage)
   }
 
   const view = mode === 'bill'
-    ? { load: `${billEstimate.dailyKwh.toFixed(1)} kWh/day`, inverter: `${billEstimate.inverterKva.toFixed(1)} kVA`, battery: `${billEstimate.batteryKwh.toFixed(1)} kWh`, panels: `${billEstimate.panelsKw.toFixed(1)} kW`, price: result.totalPrice }
+    ? { load: `${billEstimate.dailyKwh.toFixed(1)} kWh/day`, inverter: `${billEstimate.inverterKva.toFixed(1)} kVA`, battery: `${billEstimate.batteryKwh.toFixed(1)} kWh`, panels: `${billEstimate.panelsKw.toFixed(1)} kW`, price: null as number | null }
     : { load: `${result.totalWatts.toLocaleString()}W`, inverter: `${(result.inverterVa / 1000).toFixed(1)}kVA`, battery: `${(result.nominalWh / 1000).toFixed(1)}kWh`, panels: `${result.arrayWatts.toLocaleString()}W`, price: result.totalPrice }
 
   return (
@@ -170,19 +172,28 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
             <Metric icon={<Sun className="h-4 w-4" />} label="Solar Panels" value={view.panels} />
           </div>
 
-          <div className="mt-5 rounded-2xl border border-[#f0b030]/25 bg-[#f0b030]/10 p-4">
-            <div className="text-xs text-white/65">Estimated bundle price</div>
-            <div className="mt-1 font-display text-2xl font-extrabold text-[#f8c030]">{formatNaira(view.price)}</div>
-            <p className="mt-1 text-[11px] text-white/50">Rough estimate. Final quote is confirmed on WhatsApp.</p>
-          </div>
+          {view.price !== null ? (
+            <div className="mt-5 rounded-2xl border border-[#f0b030]/25 bg-[#f0b030]/10 p-4">
+              <div className="text-xs text-white/65">Estimated bundle price</div>
+              <div className="mt-1 font-display text-2xl font-extrabold text-[#f8c030]">{formatNaira(view.price)}</div>
+              <p className="mt-1 text-[11px] text-white/50">Rough estimate. Final quote is confirmed on WhatsApp.</p>
+            </div>
+          ) : (
+            <div className="mt-5 rounded-2xl border border-[#f0b030]/25 bg-[#f0b030]/10 p-4">
+              <div className="text-xs font-semibold text-white/80">Want the exact setup and price?</div>
+              <p className="mt-1 text-[11px] text-white/55">Send your monthly spend to our team on WhatsApp for a tailored quote.</p>
+            </div>
+          )}
 
           <div className="mt-4 flex flex-wrap gap-2">
-            <ShineButton variant="whatsapp" className="w-full sm:flex-1" onClick={() => openWhatsApp(result.summaryText)}>
+            <ShineButton variant="whatsapp" className="w-full sm:flex-1" onClick={() => openWhatsApp(mode === 'bill' ? billMessage : result.summaryText)}>
               <MessageCircle className="h-4 w-4" /> Send to WhatsApp
             </ShineButton>
-            <ShineButton variant="gold" className="w-full sm:w-auto" onClick={orderBundle}>
-              <ShoppingBag className="h-4 w-4" /> Add to Cart
-            </ShineButton>
+            {mode === 'appliances' && (
+              <ShineButton variant="gold" className="w-full sm:w-auto" onClick={orderBundle}>
+                <ShoppingBag className="h-4 w-4" /> Add to Cart
+              </ShineButton>
+            )}
           </div>
 
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 text-[11px] leading-relaxed text-white/50">

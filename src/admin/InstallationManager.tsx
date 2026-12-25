@@ -1,6 +1,6 @@
 ﻿import { useState, type FormEvent } from 'react'
 import { Image as ImageIcon, PlayCircle, Plus, Trash2, Upload } from 'lucide-react'
-import { compressImage, useStore } from '../lib/store'
+import { compressImage, fileToDataUrl, useStore } from '../lib/store'
 import type { InstallationProject } from '../lib/types'
 import { GlassCard, ShineButton } from '../components/ui'
 
@@ -23,25 +23,40 @@ export function InstallationManager() {
   const items = data.installations ?? []
   const [draft, setDraft] = useState<InstallationProject>(blank)
   const [busy, setBusy] = useState(false)
+  const [mediaError, setMediaError] = useState('')
 
   const set = (patch: Partial<InstallationProject>) => setDraft((p) => ({ ...p, ...patch }))
 
   const onImage = async (file?: File) => {
     if (!file) return
+    setMediaError('')
     setBusy(true)
     try {
       const url = await compressImage(file, 1280, 0.8)
       set({ mediaType: 'image', mediaUrl: url })
+    } catch {
+      setMediaError('Could not read that image. Try a different file.')
     } finally {
       setBusy(false)
     }
   }
 
-  const onVideo = (file?: File) => {
+  const onVideo = async (file?: File) => {
     if (!file) return
-    if (file.size > 8 * 1024 * 1024) return
-    const url = URL.createObjectURL(file)
-    set({ mediaType: 'video', mediaUrl: url })
+    setMediaError('')
+    if (file.size > 1.5 * 1024 * 1024) {
+      setMediaError('Video must be 1.5MB or smaller to save in this browser. Trim or shorten it first.')
+      return
+    }
+    setBusy(true)
+    try {
+      const url = await fileToDataUrl(file)
+      set({ mediaType: 'video', mediaUrl: url })
+    } catch {
+      setMediaError('Could not read that video. Try a different file.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const add = (e: FormEvent) => {
@@ -73,10 +88,12 @@ export function InstallationManager() {
               <input type="file" accept="image/*" className="hidden" onChange={(e) => onImage(e.target.files?.[0])} />
             </label>
             <label className="glass flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-semibold text-white/80 hover:border-[#f0b030]/50">
-              <PlayCircle className="h-4 w-4 text-[#5ee68d]" /> Upload Video (max 8MB)
+              <PlayCircle className="h-4 w-4 text-[#5ee68d]" /> Upload Video (max 1.5MB)
               <input type="file" accept="video/*" className="hidden" onChange={(e) => onVideo(e.target.files?.[0])} />
             </label>
           </div>
+
+          {mediaError && <div className="rounded-xl border border-red-400/35 bg-red-500/10 px-3 py-2 text-xs text-red-200">{mediaError}</div>}
 
           {draft.mediaUrl && (
             <div className="relative overflow-hidden rounded-2xl border border-[#f0b030]/30 bg-[#11160f]">
