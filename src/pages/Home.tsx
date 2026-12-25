@@ -83,18 +83,13 @@ export function Home() {
             <div className="hero-video-overlay pointer-events-none absolute inset-0" />
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(240,176,48,0.18),transparent_55%)]" />
             <div className="hero-video-content relative">
-              <h1 className="font-display break-words text-[1.9rem] font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                {(() => {
-                  const words = s.heroTitle.split(' ')
-                  const goldStart = Math.max(0, words.length - 2)
-                  return words.map((w, i) => (
-                    <span key={i} className={i >= goldStart ? 'text-gradient-gold' : ''}>
-                      {w}{i < words.length - 1 ? ' ' : ''}
-                    </span>
-                  ))
-                })()}
+              <h1 className="font-display break-words text-[2.1rem] font-black leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Welcome to <span className="text-gradient-gold">AGS ENERGY</span>
               </h1>
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+              <p className="mt-2 font-display text-base font-bold leading-snug text-white/90 sm:text-xl">
+                {s.heroTitle}
+              </p>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
                 {s.heroSubtitle}
               </p>
               <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">

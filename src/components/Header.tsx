@@ -37,11 +37,11 @@ export function Header() {
           <div className="glass glow-gold h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#f0b030]/40 sm:h-11 sm:w-11">
                 <img src={s.logo} alt={`${s.name} logo`} loading="eager" fetchPriority="high" decoding="async" className="h-full w-full rounded-full object-contain p-1" />
           </div>
-          <div className={`min-w-0 leading-tight ${isHome ? '' : 'hidden sm:block'}`}>
-            <div className="font-display truncate text-sm font-extrabold tracking-tight text-white sm:text-lg">
+          <div className="min-w-0 leading-tight">
+            <div className="font-display truncate text-xs font-extrabold tracking-tight text-white sm:text-lg">
               <span className="text-gradient-gold">{s.shortName.toUpperCase()}</span>
             </div>
-            <div className="hidden truncate text-[8px] font-semibold uppercase tracking-[0.18em] text-white/50 sm:block sm:text-[9px]">
+            <div className="truncate text-[7px] font-semibold uppercase tracking-[0.12em] text-white/50 sm:text-[9px] sm:tracking-[0.18em]">
               {s.name.replace(s.shortName, '').trim() || 'Global Services'}
             </div>
           </div>
