@@ -119,9 +119,9 @@ export function CartPage() {
                 <Link to={`/products/${p.slug}`} className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1a2016] to-[#0c0f0a] sm:h-24 sm:w-24">
                       <img src={p.image} alt={p.name} loading="lazy" decoding="async" fetchPriority="low" className="h-full w-full object-contain p-2" />
                 </Link>
-                <div className="min-w-[140px] flex-1 sm:min-w-[160px]">
+                <div className="min-w-0 flex-1 sm:min-w-[160px]">
                   <div className="text-[10px] uppercase tracking-wider text-[#f8c030]/80">{p.brand}</div>
-                  <Link to={`/products/${p.slug}`} className="font-display text-sm font-bold text-white hover:text-[#f8c030]">
+                  <Link to={`/products/${p.slug}`} className="block break-words font-display text-sm font-bold text-white hover:text-[#f8c030]">
                     {p.name}
                   </Link>
                   <div className="mt-1 text-sm font-bold text-[#f8c030]">{formatNaira(p.price)}</div>
@@ -143,7 +143,7 @@ export function CartPage() {
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="text-right">
+                <div className="shrink-0 text-right">
                   <div className="font-display text-base font-extrabold text-white">
                     {formatNaira(p.price * item.quantity)}
                   </div>

@@ -105,12 +105,12 @@ export function ProductPage({ slug }: { slug: string }) {
             )}
           </div>
           {gallery.length > 1 && (
-            <div className="mt-4 flex gap-2.5">
+            <div className="mt-4 flex flex-wrap gap-2 sm:gap-2.5">
               {gallery.map((img, i) => (
                 <button
                   key={img + i}
                   onClick={() => setSelectedImg(i)}
-                  className={`glass h-20 w-20 overflow-hidden rounded-2xl p-1.5 transition-all ${
+                  className={`glass h-16 w-16 overflow-hidden rounded-2xl p-1.5 transition-all sm:h-20 sm:w-20 ${
                     selectedImg === i ? 'border-[#f8c030] shadow-[0_0_20px_rgba(240,176,48,0.35)]' : 'opacity-65 hover:opacity-100'
                   }`}
                 >
@@ -165,9 +165,9 @@ export function ProductPage({ slug }: { slug: string }) {
 
             <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {Object.entries(product.specs).slice(0, 6).map(([k, v]) => (
-                <div key={k} className="glass rounded-2xl p-3">
-                  <div className="text-[10px] uppercase tracking-wider text-white/45">{k}</div>
-                  <div className="mt-0.5 text-xs font-bold text-white">{v}</div>
+                <div key={k} className="glass min-w-0 rounded-2xl p-2.5 sm:p-3">
+                  <div className="break-words text-[10px] uppercase tracking-wider text-white/45">{k}</div>
+                  <div className="mt-0.5 break-words text-xs font-bold text-white">{v}</div>
                 </div>
               ))}
             </div>
@@ -266,9 +266,9 @@ export function ProductPage({ slug }: { slug: string }) {
           {tab === 'specs' && (
             <div className="grid gap-2 sm:grid-cols-2">
               {Object.entries(product.specs).map(([k, v]) => (
-                <div key={k} className="glass flex justify-between rounded-2xl px-4 py-3 text-xs">
-                  <span className="text-white/50">{k}</span>
-                  <span className="font-semibold text-white">{v}</span>
+                <div key={k} className="glass flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-2xl px-3 py-3 text-xs sm:px-4">
+                  <span className="min-w-0 break-words text-white/50">{k}</span>
+                  <span className="min-w-0 break-words font-semibold text-white">{v}</span>
                 </div>
               ))}
             </div>

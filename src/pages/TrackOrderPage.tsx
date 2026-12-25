@@ -52,7 +52,7 @@ export function TrackOrderPage() {
                       <div className="truncate font-semibold text-white">{i.name}</div>
                       <div className="text-xs text-white/50">× {i.quantity} · {formatNaira(i.price)} each</div>
                     </div>
-                    <span className="font-bold text-[#f8c030]">{formatNaira(i.price * i.quantity)}</span>
+                    <span className="shrink-0 whitespace-nowrap text-right font-bold text-[#f8c030]">{formatNaira(i.price * i.quantity)}</span>
                   </div>
                 ))}
               </div>

@@ -176,7 +176,7 @@ export function CategoryDropdown({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex flex-col bg-[#080a07]/95 backdrop-blur-2xl"
+            className="category-overlay fixed inset-0 z-[60] flex flex-col bg-[#080a07]/95 backdrop-blur-2xl"
           >
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_40rem_at_50%_-10%,rgba(240,176,48,0.18),transparent_60%),radial-gradient(40rem_30rem_at_80%_100%,rgba(0,96,16,0.22),transparent_60%)]" />
 
@@ -195,7 +195,7 @@ export function CategoryDropdown({
               </button>
             </div>
 
-            <div className="relative mx-auto w-full max-w-7xl flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+            <div className="relative mx-auto w-full max-w-7xl flex-1 overflow-y-auto px-4 pb-28 pt-6 sm:px-6 md:pb-6">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <button
                   type="button"

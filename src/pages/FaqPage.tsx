@@ -38,15 +38,15 @@ export function FaqPage() {
             const isOpen = open === i
             return (
               <GlassCard key={item.q} className="overflow-hidden p-0" glow={isOpen ? 'gold' : 'none'}>
-                <button onClick={() => setOpen(isOpen ? null : i)} className="flex w-full items-center gap-3 px-5 py-4 text-left">
+                <button onClick={() => setOpen(isOpen ? null : i)} className="flex w-full items-center gap-3 px-4 py-4 text-left sm:px-5">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f0b030]/15 text-[#f8c030]"><HelpCircle className="h-4 w-4" /></span>
-                  <span className="flex-1 font-display text-sm font-bold text-white sm:text-base">{item.q}</span>
+                  <span className="min-w-0 flex-1 break-words font-display text-sm font-bold text-white sm:text-base">{item.q}</span>
                   <ChevronDown className={`h-4 w-4 shrink-0 text-[#f8c030] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                      <p className="px-5 pb-5 pl-16 text-sm leading-relaxed text-white/65">{item.a}</p>
+                      <p className="px-5 pb-5 pl-5 text-sm leading-relaxed text-white/65 sm:pl-16">{item.a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>

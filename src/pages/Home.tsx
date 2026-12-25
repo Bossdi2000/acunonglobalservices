@@ -80,10 +80,10 @@ export function Home() {
             >
               <source src="https://videos.pexels.com/video-files/8853517/8853517-hd_1920_1080_24fps.mp4" type="video/mp4" />
             </video>
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a0d08]/92 via-[#0a0d08]/78 to-[#0a0d08]/45" />
+            <div className="hero-video-overlay pointer-events-none absolute inset-0" />
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(240,176,48,0.18),transparent_55%)]" />
-            <div className="relative">
-              <h1 className="font-display text-[2.1rem] font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <div className="hero-video-content relative">
+              <h1 className="font-display break-words text-[1.9rem] font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
                 {(() => {
                   const words = s.heroTitle.split(' ')
                   const goldStart = Math.max(0, words.length - 2)
@@ -97,15 +97,15 @@ export function Home() {
               <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
                 {s.heroSubtitle}
               </p>
-              <div className="mt-7 flex gap-2.5">
-                <Link to="/shop" className="flex-1">
-                  <ShineButton variant="gold" className="w-full whitespace-nowrap !px-3 !py-2 text-[11px] sm:!px-5 sm:!py-2.5 sm:text-xs">
-                    <ShoppingBag className="h-3.5 w-3.5" /> Shop Now
+              <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+                <Link to="/shop" className="min-w-0 flex-1">
+                  <ShineButton variant="gold" className="w-full min-w-0 !px-3 !py-2 text-[11px] sm:!px-5 sm:!py-2.5 sm:text-xs">
+                    <ShoppingBag className="h-3.5 w-3.5 shrink-0" /> Shop Now
                   </ShineButton>
                 </Link>
-                <Link to="/calculator" className="flex-1">
-                  <ShineButton variant="gold" className="w-full whitespace-nowrap !px-3 !py-2 text-[11px] sm:!px-5 sm:!py-2.5 sm:text-xs">
-                    <Calculator className="h-3.5 w-3.5" /> Calculate Load
+                <Link to="/calculator" className="min-w-0 flex-1">
+                  <ShineButton variant="gold" className="w-full min-w-0 !px-3 !py-2 text-[11px] sm:!px-5 sm:!py-2.5 sm:text-xs">
+                    <Calculator className="h-3.5 w-3.5 shrink-0" /> Calculate Load
                   </ShineButton>
                 </Link>
               </div>
@@ -184,20 +184,20 @@ export function Home() {
                   to={`/categories/${c.slug}`}
                   className="glass glass-card glow-gold group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] p-3 sm:p-4"
                 >
-                  <div className="mb-3 flex items-center justify-between">
+                  <div className="mb-3 flex min-w-0 items-center justify-between gap-1">
                     <span
-                      className="rounded-full px-2.5 py-1 text-[10px] font-bold"
+                      className="max-w-full truncate rounded-full px-2 py-1 text-[9px] font-bold sm:px-2.5 sm:text-[10px]"
                       style={{ background: `${c.accent}22`, color: c.accent, border: `1px solid ${c.accent}55` }}
                     >
                       {c.badge}
                     </span>
-                    <ArrowRight className="h-4 w-4 text-white/40 transition-transform group-hover:translate-x-1 group-hover:text-[#f8c030]" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-white/40 transition-transform group-hover:translate-x-1 group-hover:text-[#f8c030]" />
                   </div>
                   <div className="relative mx-auto my-2 h-20 w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#1c2318] to-[#0b0f09] sm:h-24">
                     <img src={c.image} alt={c.name} loading="lazy" decoding="async" fetchPriority="low" className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-110" />
                     <span className="absolute bottom-1 right-2 text-xl opacity-70">{CAT_ICON[c.slug] ?? c.icon}</span>
                   </div>
-                  <h3 className="mt-2 font-display text-sm font-extrabold text-white sm:text-base">{c.name}</h3>
+                  <h3 className="mt-2 break-words font-display text-sm font-extrabold text-white sm:text-base">{c.name}</h3>
                   <p className="mt-0.5 text-[11px] leading-snug text-white/50">{c.subtitle}</p>
                 </Link>
               </motion.div>

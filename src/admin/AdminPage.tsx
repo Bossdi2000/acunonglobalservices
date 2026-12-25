@@ -118,13 +118,13 @@ export function AdminPage() {
     <div className="min-h-screen pb-24">
       <header className="glass-deep site-header sticky top-0 z-40 border-b border-white/10 px-4 py-3 backdrop-blur-2xl sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <img src={data.settings.logo} alt={data.settings.name} className="glass h-10 w-10 rounded-full border border-[#f0b030]/40 object-contain p-1" />
-            <div>
+          <div className="flex min-w-0 items-center gap-3">
+            <img src={data.settings.logo} alt={data.settings.name} className="glass h-10 w-10 shrink-0 rounded-full border border-[#f0b030]/40 object-contain p-1" />
+            <div className="min-w-0">
               <div className="font-display text-base font-extrabold text-white sm:text-lg">
                 {data.settings.shortName} <span className="text-[#f8c030]">Admin</span>
               </div>
-              <div className="text-[10px] text-white/45">Store Manager · Changes appear live on the storefront</div>
+              <div className="truncate text-[10px] text-white/45 sm:whitespace-normal">Store Manager · Changes appear live on the storefront</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -212,23 +212,23 @@ export function AdminPage() {
 
               <GlassCard className="p-6" glow="green">
                 <h2 className="font-display text-lg font-extrabold text-white">Inventory Value</h2>
-                <div className="mt-2 font-display text-3xl font-extrabold text-[#f8c030]">{formatNaira(totalValue)}</div>
+                <div className="mt-2 break-words font-display text-2xl font-extrabold text-[#f8c030] sm:text-3xl">{formatNaira(totalValue)}</div>
                 <p className="mt-1 text-xs text-white/55">Based on current selling prices × stock on hand.</p>
                 <div className="mt-5 space-y-2">
-                  <div className="flex justify-between text-xs text-white/70">
-                    <span>WhatsApp / Order Number</span>
-                    <span className="font-bold text-white">{data.settings.phone}</span>
+                  <div className="flex justify-between gap-3 text-xs text-white/70">
+                    <span className="min-w-0">WhatsApp / Order Number</span>
+                    <span className="min-w-0 break-all text-right font-bold text-white">{data.settings.phone}</span>
                   </div>
-                  <div className="flex justify-between text-xs text-white/70">
-                    <span>Active WhatsApp Link</span>
-                    <span className="font-bold text-[#25d366]">wa.me/{data.settings.whatsapp}</span>
+                  <div className="flex justify-between gap-3 text-xs text-white/70">
+                    <span className="min-w-0">Active WhatsApp Link</span>
+                    <span className="min-w-0 break-all text-right font-bold text-[#25d366]">wa.me/{data.settings.whatsapp}</span>
                   </div>
-                  <div className="flex justify-between text-xs text-white/70">
-                    <span>Business Location</span>
-                    <span className="max-w-[60%] truncate text-right text-white">{data.settings.address}</span>
+                  <div className="flex justify-between gap-3 text-xs text-white/70">
+                    <span className="min-w-0">Business Location</span>
+                    <span className="max-w-[60%] min-w-0 truncate text-right text-white">{data.settings.address}</span>
                   </div>
                 </div>
-                <div className="mt-5 flex gap-2">
+                <div className="mt-5 flex flex-wrap gap-2">
                   <input
                     value={goto}
                     onChange={(e) => setGoto(e.target.value)}
@@ -255,7 +255,7 @@ export function AdminPage() {
               {lowStock ? (
                 <div className="flex flex-wrap gap-2">
                   {data.products.filter((p) => p.stock <= 5).map((p) => (
-                    <span key={p.id} className="rounded-full border border-amber-400/35 bg-amber-400/10 px-3 py-1.5 text-xs text-amber-200">
+                    <span key={p.id} className="max-w-full break-words rounded-2xl border border-amber-400/35 bg-amber-400/10 px-3 py-1.5 text-left text-xs text-amber-200">
                       {p.name} · {p.stock} left
                     </span>
                   ))}

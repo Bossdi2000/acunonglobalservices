@@ -94,14 +94,14 @@ export function EstimatePage() {
           <div className="flex items-center gap-2 text-sm font-bold text-white"><Sparkles className="h-4 w-4 text-[#f8c030]" /> Quick Estimate</div>
           <p className="mt-2 text-xs text-white/55">This is a rough guide based on your monthly spend. Final sizing is confirmed by our team.</p>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="glass rounded-2xl p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Inverter</div><div className="mt-1 font-display text-xl font-extrabold text-white">{rec.inverterKva.toFixed(1)} kVA</div></div>
-            <div className="glass rounded-2xl p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Solar Panels</div><div className="mt-1 font-display text-xl font-extrabold text-white">{rec.panelsKw.toFixed(1)} kW</div></div>
-            <div className="glass rounded-2xl p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Battery</div><div className="mt-1 font-display text-xl font-extrabold text-white">{rec.batteryKwh.toFixed(1)} kWh</div></div>
-            <div className="glass rounded-2xl p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Monthly Savings</div><div className="mt-1 font-display text-xl font-extrabold text-[#5ee68d]">{formatNaira(rec.monthlySavings)}</div></div>
+            <div className="glass min-w-0 rounded-2xl p-3 sm:p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Inverter</div><div className="mt-1 break-words font-display text-base font-extrabold text-white sm:text-xl">{rec.inverterKva.toFixed(1)} kVA</div></div>
+            <div className="glass min-w-0 rounded-2xl p-3 sm:p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Solar Panels</div><div className="mt-1 break-words font-display text-base font-extrabold text-white sm:text-xl">{rec.panelsKw.toFixed(1)} kW</div></div>
+            <div className="glass min-w-0 rounded-2xl p-3 sm:p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Battery</div><div className="mt-1 break-words font-display text-base font-extrabold text-white sm:text-xl">{rec.batteryKwh.toFixed(1)} kWh</div></div>
+            <div className="glass min-w-0 rounded-2xl p-3 sm:p-4"><div className="text-[10px] uppercase tracking-wider text-white/45">Monthly Savings</div><div className="mt-1 break-words font-display text-base font-extrabold text-[#5ee68d] sm:text-xl">{formatNaira(rec.monthlySavings)}</div></div>
           </div>
           <div className="mt-5 rounded-2xl border border-[#f0b030]/25 bg-[#f0b030]/10 p-4">
             <div className="text-xs text-white/60">Estimated budget range</div>
-            <div className="mt-1 font-display text-2xl font-extrabold text-[#f8c030]">{formatNaira(rec.low)} - {formatNaira(rec.high)}</div>
+            <div className="mt-1 break-words font-display text-lg font-extrabold text-[#f8c030] sm:text-2xl">{formatNaira(rec.low)} - {formatNaira(rec.high)}</div>
             <div className="mt-1 text-[11px] text-white/45">Includes equipment estimate. Installation/site needs may affect final price.</div>
           </div>
           <div className="mt-5 flex items-start gap-2 text-xs text-white/60"><ClipboardList className="mt-0.5 h-4 w-4 shrink-0 text-[#5ee68d]" /><span>For the most accurate quote, tell us your exact appliances and how many hours you need backup.</span></div>

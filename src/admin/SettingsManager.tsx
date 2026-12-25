@@ -120,7 +120,7 @@ export function SettingsManager() {
       </GlassCard>
 
       {notice && (
-        <div className="fixed bottom-24 right-4 z-[80] rounded-full border border-[#f0b030]/40 bg-[#241a06] px-4 py-2 text-xs font-bold text-[#f8c030]">
+        <div className="fixed bottom-4 left-4 right-4 z-[80] rounded-2xl border border-[#f0b030]/40 bg-[#241a06] px-4 py-2 text-center text-xs font-bold text-[#f8c030] sm:bottom-24 sm:left-auto sm:max-w-sm sm:rounded-full">
           {notice}
         </div>
       )}

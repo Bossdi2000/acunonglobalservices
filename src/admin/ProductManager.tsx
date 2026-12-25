@@ -218,7 +218,7 @@ export function ProductManager() {
               <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#141a12]">
                 <img src={p.image} alt={p.name} className="h-full w-full object-contain p-1" />
               </div>
-              <div className="min-w-[160px] flex-1">
+              <div className="min-w-0 flex-1">
                 <div className="text-[10px] uppercase tracking-wider text-[#f8c030]/75">
                   {cat?.name ?? p.category} · {p.brand}
                 </div>
@@ -229,13 +229,13 @@ export function ProductManager() {
                   {p.isNew && <span className="text-[#5ee68d]">· New</span>}
                 </div>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex min-w-0 items-center gap-1.5">
                 <span className="text-[11px] text-white/45">Price</span>
                 <input
                   type="number"
                   value={priceDrafts[p.id] ?? String(p.price)}
                   onChange={(e) => setPriceDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))}
-                  className="glass w-28 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#f8c030] focus:border-[#f0b030]/60 focus:outline-none"
+                  className="glass w-24 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#f8c030] focus:border-[#f0b030]/60 focus:outline-none sm:w-28"
                 />
                 {priceDrafts[p.id] !== undefined && priceDrafts[p.id] !== String(p.price) && (
                   <button
@@ -391,9 +391,9 @@ export function ProductManager() {
                   </label>
                 </div>
 
-                <div className="flex justify-end gap-3 border-t border-white/10 pt-4">
-                  <ShineButton type="button" variant="glass" onClick={() => setEditing(null)}>Cancel</ShineButton>
-                  <ShineButton type="submit" variant="gold">
+                <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4 sm:gap-3">
+                  <ShineButton type="button" variant="glass" className="w-full sm:w-auto" onClick={() => setEditing(null)}>Cancel</ShineButton>
+                  <ShineButton type="submit" variant="gold" className="w-full sm:w-auto">
                     <Check className="h-4 w-4" /> {editing === 'new' ? 'Create Product' : 'Save Changes'}
                   </ShineButton>
                 </div>
@@ -404,7 +404,7 @@ export function ProductManager() {
       </AnimatePresence>
 
       {savedId && (
-        <div className="fixed bottom-24 right-4 z-[80] rounded-full border border-[#25d366]/40 bg-[#0e2416] px-4 py-2 text-xs font-bold text-[#5ee68d] shadow-[0_0_24px_rgba(37,211,102,0.3)]">
+        <div className="fixed bottom-4 left-4 right-4 z-[80] rounded-2xl border border-[#25d366]/40 bg-[#0e2416] px-4 py-2 text-center text-xs font-bold text-[#5ee68d] shadow-[0_0_24px_rgba(37,211,102,0.3)] sm:bottom-24 sm:left-auto sm:max-w-sm sm:rounded-full">
           Saved — storefront updated live
         </div>
       )}

@@ -228,9 +228,9 @@ export function CategoryManager() {
 
                 <ImageField label="Category Image" value={form.image} onChange={(v) => setForm({ ...form, image: v })} />
 
-                <div className="flex justify-end gap-3 border-t border-white/10 pt-4">
-                  <ShineButton type="button" variant="glass" onClick={() => setEditing(null)}>Cancel</ShineButton>
-                  <ShineButton type="submit" variant="gold">
+                <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4 sm:gap-3">
+                  <ShineButton type="button" variant="glass" className="w-full sm:w-auto" onClick={() => setEditing(null)}>Cancel</ShineButton>
+                  <ShineButton type="submit" variant="gold" className="w-full sm:w-auto">
                     <Check className="h-4 w-4" /> {editing === 'new' ? 'Create Category' : 'Save Changes'}
                   </ShineButton>
                 </div>
@@ -241,7 +241,7 @@ export function CategoryManager() {
       </AnimatePresence>
 
       {notice && (
-        <div className="fixed bottom-24 right-4 z-[80] rounded-full border border-[#f0b030]/40 bg-[#241a06] px-4 py-2 text-xs font-bold text-[#f8c030]">
+        <div className="fixed bottom-4 left-4 right-4 z-[80] rounded-2xl border border-[#f0b030]/40 bg-[#241a06] px-4 py-2 text-center text-xs font-bold text-[#f8c030] sm:bottom-24 sm:left-auto sm:max-w-sm sm:rounded-full">
           {notice}
         </div>
       )}

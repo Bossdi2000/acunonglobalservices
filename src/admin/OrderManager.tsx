@@ -113,7 +113,7 @@ export function OrderManager() {
             <div className="glass rounded-2xl p-4">
               <div className="mb-3 text-xs font-bold text-[#f8c030]">Order Items</div>
               <div className="flex flex-wrap items-end gap-2">
-                <label className="min-w-[200px] flex-1">
+                <label className="min-w-0 w-full flex-1 sm:w-auto sm:min-w-[200px]">
                   <span className="mb-1 block text-[11px] text-white/60">Product</span>
                   <select
                     value={pickId}
@@ -211,9 +211,9 @@ export function OrderManager() {
             </div>
             <div className="mt-3 border-t border-white/10 pt-2.5">
               {o.items.map((i, idx) => (
-                <div key={idx} className="flex justify-between text-[11px] text-white/65">
-                  <span>{i.quantity} × {i.name}</span>
-                  <span>{formatNaira(i.price * i.quantity)}</span>
+                <div key={idx} className="flex items-start justify-between gap-3 text-[11px] text-white/65">
+                  <span className="min-w-0 break-words">{i.quantity} × {i.name}</span>
+                  <span className="shrink-0 whitespace-nowrap">{formatNaira(i.price * i.quantity)}</span>
                 </div>
               ))}
               <div className="mt-2 flex justify-between text-xs font-extrabold text-[#f8c030]">
@@ -233,7 +233,7 @@ export function OrderManager() {
       </div>
 
       {notice && (
-        <div className="fixed bottom-24 right-4 z-[80] rounded-full border border-[#25d366]/40 bg-[#0e2416] px-4 py-2 text-xs font-bold text-[#5ee68d]">
+        <div className="fixed bottom-4 left-4 right-4 z-[80] rounded-2xl border border-[#25d366]/40 bg-[#0e2416] px-4 py-2 text-center text-xs font-bold text-[#5ee68d] sm:bottom-24 sm:left-auto sm:max-w-sm sm:rounded-full">
           {notice}
         </div>
       )}

@@ -155,7 +155,7 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
                 <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Inverter" value={`${billEstimate.inverterKva.toFixed(1)} kVA`} />
                 <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Battery" value={`${billEstimate.batteryKwh.toFixed(1)} kWh`} />
               </div>
-              <ShineButton type="submit" variant="whatsapp" className="w-full !py-3.5"><MessageCircle className="h-4 w-4" /> Send This Estimate on WhatsApp</ShineButton>
+              <ShineButton type="submit" variant="whatsapp" className="w-full !px-3 !py-3 text-xs sm:!px-5 sm:!py-3.5 sm:text-sm"><MessageCircle className="h-4 w-4 shrink-0" /> Send This Estimate on WhatsApp</ShineButton>
             </form>
           )}
         </GlassCard>
@@ -206,11 +206,11 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
 
 function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="glass rounded-2xl p-3">
+    <div className="glass min-w-0 rounded-2xl p-2.5 sm:p-3">
       <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/50">
-        <span className="text-[#f8c030]">{icon}</span> {label}
+        <span className="shrink-0 text-[#f8c030]">{icon}</span> <span className="truncate">{label}</span>
       </div>
-      <div className="mt-1 font-display text-lg font-extrabold text-white">{value}</div>
+      <div className="mt-1 break-words font-display text-sm font-extrabold text-white sm:text-lg">{value}</div>
     </div>
   )
 }

@@ -110,7 +110,7 @@ export function ProductRowCard({ product }: { product: Product }) {
   return (
     <motion.div
       whileHover={{ y: -4 }}
-      className="glass glass-card glow-gold flex min-w-[210px] max-w-[230px] flex-col overflow-hidden rounded-[1.4rem]"
+      className="glass glass-card glow-gold flex w-[min(72vw,230px)] shrink-0 flex-col overflow-hidden rounded-[1.4rem] sm:w-[210px] sm:max-w-[230px]"
     >
       <Link to={`/products/${product.slug}`} className="relative block">
         <div className="aspect-[4/3] bg-gradient-to-br from-[#192016] to-[#0c0f0a]">

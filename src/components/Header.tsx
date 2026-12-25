@@ -23,7 +23,7 @@ export function Header() {
 
   return (
     <header className="site-header sticky top-0 z-40 border-b border-white/10 bg-[#080a07]/80 backdrop-blur-2xl">
-      <div className="mx-auto flex max-w-7xl items-center gap-2.5 px-4 py-3 sm:gap-3 sm:px-5">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-2.5 py-3 sm:gap-3 sm:px-5">
         {!isHome && (
           <button
             onClick={goBack}
@@ -41,7 +41,7 @@ export function Header() {
             <div className="font-display truncate text-sm font-extrabold tracking-tight text-white sm:text-lg">
               <span className="text-gradient-gold">{s.shortName.toUpperCase()}</span>
             </div>
-            <div className="truncate text-[8px] font-semibold uppercase tracking-[0.18em] text-white/50 sm:text-[9px]">
+            <div className="hidden truncate text-[8px] font-semibold uppercase tracking-[0.18em] text-white/50 sm:block sm:text-[9px]">
               {s.name.replace(s.shortName, '').trim() || 'Global Services'}
             </div>
           </div>
@@ -90,14 +90,14 @@ export function Header() {
           <button
             onClick={() => setMenuOpen((v) => !v)}
             aria-label="Toggle menu"
-            className="glass flex h-10 w-10 items-center justify-center rounded-full text-white md:hidden"
+            className="glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white lg:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      <nav className="no-scrollbar hidden overflow-x-auto border-t border-white/5 md:block">
+      <nav className="no-scrollbar hidden overflow-x-auto border-t border-white/5 lg:block">
         <div className="mx-auto flex max-w-7xl items-center gap-1.5 px-5 py-2">
           <Link
             to="/shop"
@@ -159,7 +159,7 @@ export function Header() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden border-t border-white/10 bg-[#0c0f0a]/95 backdrop-blur-2xl md:hidden"
+            className="overflow-hidden border-t border-white/10 bg-[#0c0f0a]/95 backdrop-blur-2xl lg:hidden"
           >
             <div className="space-y-3 p-4">
               <form onSubmit={onSearch} className="glass flex items-center gap-2 rounded-full px-4 py-2.5">
