@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type AnchorHTMLAttributes,
   type ReactNode,
@@ -12,9 +13,10 @@ import {
 interface RouterValue {
   path: string
   navigate: (to: string) => void
+  goBack: () => void
 }
 
-const RouterContext = createContext<RouterValue>({ path: '/', navigate: () => {} })
+const RouterContext = createContext<RouterValue>({ path: '/', navigate: () => {}, goBack: () => {} })
 
 function normalize(path: string): string {
   if (!path) return '/'
@@ -23,21 +25,40 @@ function normalize(path: string): string {
 
 export function RouterProvider({ children }: { children: ReactNode }) {
   const [path, setPath] = useState(() => normalize(window.location.pathname + window.location.search))
+  const stack = useRef<string[]>([])
 
   useEffect(() => {
-    const onPop = () => setPath(normalize(window.location.pathname + window.location.search))
+    const onPop = () => {
+      const next = normalize(window.location.pathname + window.location.search)
+      if (stack.current[stack.current.length - 1] === next) stack.current.pop()
+      else stack.current.push(path)
+      setPath(next)
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [])
+  }, [path])
 
   const navigate = useCallback((to: string) => {
-    if (to === normalize(window.location.pathname + window.location.search)) return
+    const current = normalize(window.location.pathname + window.location.search)
+    if (to === current) return
+    stack.current.push(current)
     window.history.pushState({}, '', to)
     setPath(normalize(to))
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
   }, [])
 
-  const value = useMemo(() => ({ path, navigate }), [path, navigate])
+  const goBack = useCallback(() => {
+    if (stack.current.length > 0) {
+      stack.current.pop()
+      window.history.back()
+    } else if (normalize(window.location.pathname + window.location.search) !== '/') {
+      window.history.replaceState({}, '', '/')
+      setPath('/')
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    }
+  }, [])
+
+  const value = useMemo(() => ({ path, navigate, goBack }), [path, navigate, goBack])
   return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>
 }
 

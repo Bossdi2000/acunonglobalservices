@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { Calculator, Home, MessageCircle, PackageSearch, ShoppingBag } from 'lucide-react'
+import { Calculator, HelpCircle, Home, MessageCircle, PackageSearch, ShoppingBag } from 'lucide-react'
 import { waLink } from '../lib/config'
 import { useStore } from '../lib/store'
 import { Link, useRoute } from '../lib/router'
@@ -9,7 +9,6 @@ import { useCart } from '../lib/CartContext'
 export function BottomNav() {
   const { path } = useRoute()
   const { count } = useCart()
-  const { data } = useStore()
   const isActive = (prefix: string) => path === prefix || path.startsWith(prefix + '/')
 
   return (
@@ -43,17 +42,12 @@ export function BottomNav() {
           active={path === '/cart'}
           badge={count}
         />
-        <a
-          href={waLink(`Hello ${data.settings.name}, I need help choosing solar equipment.\n\nMy monthly electricity/fuel spend is about: \nLocation: \nWhat I want to power: `)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col items-center gap-1 rounded-2xl py-1 text-[#5ee68d] transition-opacity active:opacity-75"
-        >
-          <span className="flex h-9 w-11 items-center justify-center rounded-xl bg-[#25d366]/15 shadow-[0_0_14px_rgba(37,211,102,0.16)]">
-            <MessageCircle className="h-[19px] w-[19px]" />
-          </span>
-          <span className="text-[10px] font-semibold tracking-tight">WhatsApp</span>
-        </a>
+        <NavItem
+          to="/faq"
+          icon={<HelpCircle className="h-[19px] w-[19px]" />}
+          label="Ask"
+          active={isActive('/faq') || isActive('/questions')}
+        />
       </motion.nav>
     </div>
   )

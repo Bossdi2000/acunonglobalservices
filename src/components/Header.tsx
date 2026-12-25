@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Calculator, Menu, Search, ShoppingBag, X } from 'lucide-react'
+import { ArrowLeft, Calculator, Menu, Search, ShoppingBag, X } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { Link, useRoute } from '../lib/router'
 import { useCart } from '../lib/CartContext'
@@ -9,10 +9,11 @@ import { ThemeToggle } from './ThemeToggle'
 export function Header() {
   const { data } = useStore()
   const s = data.settings
-  const { path, navigate } = useRoute()
+  const { path, navigate, goBack } = useRoute()
   const { count } = useCart()
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  const isHome = path.split('?')[0].split('#')[0] === '/'
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault()
@@ -23,11 +24,20 @@ export function Header() {
   return (
     <header className="site-header sticky top-0 z-40 border-b border-white/10 bg-[#080a07]/80 backdrop-blur-2xl">
       <div className="mx-auto flex max-w-7xl items-center gap-2.5 px-4 py-3 sm:gap-3 sm:px-5">
+        {!isHome && (
+          <button
+            onClick={goBack}
+            aria-label="Go back"
+            className="glass flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#f0b030]/35 text-[#f8c030] hover:border-[#f0b030]/70 sm:h-10 sm:w-10"
+          >
+            <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+          </button>
+        )}
         <Link to="/" className="flex min-w-0 shrink items-center gap-2.5">
           <div className="glass glow-gold h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#f0b030]/40 sm:h-11 sm:w-11">
                 <img src={s.logo} alt={`${s.name} logo`} loading="eager" fetchPriority="high" decoding="async" className="h-full w-full rounded-full object-contain p-1" />
           </div>
-          <div className="min-w-0 leading-tight">
+          <div className={`min-w-0 leading-tight ${isHome ? '' : 'hidden sm:block'}`}>
             <div className="font-display truncate text-sm font-extrabold tracking-tight text-white sm:text-lg">
               <span className="text-gradient-gold">{s.shortName.toUpperCase()}</span>
             </div>
