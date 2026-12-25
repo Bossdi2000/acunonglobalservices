@@ -7,7 +7,6 @@ import {
   ChevronDown,
   Copy,
   MapPin,
-  MessageCircle,
   Navigation,
   Phone,
   ShoppingBag,
@@ -57,7 +56,6 @@ export function Home() {
   const featured = FEATURED_IDS.map((id) => productMap[id]).filter(Boolean)
   const browseProducts =
     browseFilter === 'all' ? products.filter((p) => p.category === 'solar-panels' || p.category === 'inverters').slice(0, 8) : products.filter((p) => p.category === browseFilter).slice(0, 8)
-  const heroProduct = productMap['panel-650-a'] ?? products[0]
 
   return (
     <div className="pb-safe">
@@ -119,13 +117,7 @@ export function Home() {
             className="relative"
           >
             <div className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle,rgba(240,176,48,0.22),transparent_65%)] blur-2xl" />
-            <GlassCard className="relative overflow-hidden p-5 sm:p-7" glow="gold">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#f8c030]">Featured Deal</span>
-                <span className="rounded-full border border-[#12b84a]/40 bg-[#12b84a]/15 px-3 py-1 text-[10px] font-bold text-[#5ee68d]">
-                  In Stock
-                </span>
-              </div>
+            <GlassCard className="relative overflow-hidden p-3 sm:p-4" glow="gold">
               <div className="relative mx-auto flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a2116] via-[#0d130b] to-[#1a1609]">
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(240,176,48,0.22),transparent_65%)]" />
                 <motion.img
@@ -138,10 +130,6 @@ export function Home() {
                   transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
                   className="relative h-full w-full object-contain p-2"
                 />
-              </div>
-              <div className="mt-4 flex items-center gap-2 rounded-2xl border border-[#25d366]/25 bg-[#25d366]/10 p-3 text-xs text-white/80">
-                <MessageCircle className="h-4 w-4 shrink-0 text-[#5ee68d]" />
-                <span>{heroProduct?.name ?? 'Featured Solar Product'} — message us on WhatsApp for today’s deal.</span>
               </div>
             </GlassCard>
           </motion.div>
