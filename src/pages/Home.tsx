@@ -97,12 +97,12 @@ export function Home() {
               </p>
               <div className="mt-7 flex gap-2.5">
                 <Link to="/shop" className="flex-1">
-                  <ShineButton variant="gold" className="w-full !px-4 !py-3 text-xs sm:text-sm">
+                  <ShineButton variant="gold" className="w-full whitespace-nowrap !px-3 !py-3 text-[11px] sm:!px-4 sm:text-sm">
                     <ShoppingBag className="h-4 w-4" /> Shop Now
                   </ShineButton>
                 </Link>
                 <Link to="/calculator" className="flex-1">
-                  <ShineButton variant="glass" className="w-full !px-4 !py-3 text-xs sm:text-sm">
+                  <ShineButton variant="glass" className="w-full whitespace-nowrap !px-3 !py-3 text-[11px] sm:!px-4 sm:text-sm">
                     <Calculator className="h-4 w-4 text-[#f8c030]" /> Calculate Load
                   </ShineButton>
                 </Link>
