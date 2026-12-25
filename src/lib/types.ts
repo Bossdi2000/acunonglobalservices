@@ -53,3 +53,15 @@ export interface GuestOrder {
   status: 'Awaiting WhatsApp Confirmation'
   channel: 'WhatsApp'
 }
+
+export interface InstallationProject {
+  id: string
+  title: string
+  location: string
+  systemSize: string
+  summary: string
+  details: string
+  mediaType: 'image' | 'video'
+  mediaUrl: string
+  date: string
+}

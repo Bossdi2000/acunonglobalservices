@@ -14,6 +14,9 @@ import { CalculatorPage } from './pages/CalculatorPage'
 import { TrackOrderPage } from './pages/TrackOrderPage'
 import { ContactPage } from './pages/ContactPage'
 import { InfoPage } from './pages/InfoPage'
+import { InstallationsPage } from './pages/InstallationsPage'
+import { EstimatePage } from './pages/EstimatePage'
+import { FaqPage } from './pages/FaqPage'
 
 function Routes() {
   const { path } = useRoute()
@@ -30,6 +33,9 @@ function Routes() {
   else if (clean === '/calculator') page = <CalculatorPage />
   else if (clean === '/track-order') page = <TrackOrderPage />
   else if (clean === '/contact') page = <ContactPage />
+  else if (clean === '/installations') page = <InstallationsPage />
+  else if (clean === '/estimate') page = <EstimatePage />
+  else if (clean === '/faq' || clean === '/questions') page = <FaqPage />
   else if (clean === '/policy' || clean === '/privacy' || clean === '/terms')
     page = <InfoPage kind={clean.slice(1) as 'policy' | 'privacy' | 'terms'} />
   else page = <Home />

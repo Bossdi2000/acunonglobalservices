@@ -111,27 +111,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const orderMessage = useCallback(
     (details?: Partial<CustomerDetails>) => {
       const d = { ...customer, ...details }
+      const date = new Date().toLocaleDateString('en-NG')
       const lines = [
-        `Hello Acunon Global Services, I'd like to place an order:`,
+        `*NEW SOLAR ORDER — ACUNON GLOBAL SERVICES*`,
+        `Date: ${date}`,
         ``,
+        `*Customer Details*`,
+        `• Name: ${d.name || 'Not provided'}`,
+        `• Phone: ${d.phone || 'Not provided'}`,
+        `• State: ${d.state || 'Not provided'}`,
+        `• Delivery Address: ${d.address || 'Not provided'}`,
+        ``,
+        `*Items (${count} unit${count === 1 ? '' : 's'})*`,
         ...validItems.map(
           (i, idx) =>
-            `${idx + 1}. ${i.product.name} × ${i.quantity} — ${formatNaira(i.product.price * i.quantity)}`,
+            `${idx + 1}. ${i.product.name} x${i.quantity} = ${formatNaira(i.product.price * i.quantity)}`,
         ),
         ``,
-        `Total: ${formatNaira(subtotal)}`,
+        `*Estimated Total: ${formatNaira(subtotal)}*`,
+        ...(d.note ? [``, `*Note:* ${d.note}`] : []),
         ``,
-        ...(d.name ? [`Name: ${d.name}`] : []),
-        ...(d.phone ? [`Phone: ${d.phone}`] : []),
-        ...(d.state ? [`State: ${d.state}`] : []),
-        ...(d.address ? [`Delivery Address: ${d.address}`] : []),
-        ...(d.note ? [`Note: ${d.note}`] : []),
-        ``,
-        `Please confirm availability, delivery cost and how to complete payment.`,
+        `Please confirm:`,
+        `1. Availability & warranty`,
+        `2. Delivery cost & timeline`,
+        `3. How to complete payment`,
       ]
       return lines.join('\n')
     },
-    [customer, validItems, subtotal],
+    [customer, validItems, subtotal, count],
   )
 
   const placeWhatsAppOrder = useCallback(
@@ -167,14 +174,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const getOrderWaLink = useCallback((order: GuestOrder) => {
     const msg = [
-      `Hello Acunon Global Services, I'm following up on order ${order.id}.`,
-      ``,
-      ...order.items.map((i, idx) => `${idx + 1}. ${i.name} × ${i.quantity} — ${formatNaira(i.price * i.quantity)}`),
-      ``,
-      `Total: ${formatNaira(order.total)}`,
+      `*ORDER FOLLOW-UP — ${order.id}*`,
+      `Date: ${new Date(order.createdAt).toLocaleDateString('en-NG')}`,
       `Status: ${order.status}`,
-      ...(order.customerName ? [`Name: ${order.customerName}`] : []),
-      ...(order.customerPhone ? [`Phone: ${order.customerPhone}`] : []),
+      ``,
+      `• Name: ${order.customerName || 'Not provided'}`,
+      `• Phone: ${order.customerPhone || 'Not provided'}`,
+      `• State: ${order.state || 'Not provided'}`,
+      `• Address: ${order.address || 'Not provided'}`,
+      ``,
+      `*Items*`,
+      ...order.items.map((i, idx) => `${idx + 1}. ${i.name} x${i.quantity} = ${formatNaira(i.price * i.quantity)}`),
+      ``,
+      `*Total: ${formatNaira(order.total)}*`,
+      ...(order.note ? [``, `Note: ${order.note}`] : []),
       ``,
       `Please confirm availability and delivery.`,
     ].join('\n')

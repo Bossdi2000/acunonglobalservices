@@ -6,6 +6,7 @@ import {
   Box,
   ClipboardList,
   Download,
+  Images,
   LayoutDashboard,
   Lock,
   Package,
@@ -24,8 +25,9 @@ import { ProductManager } from './ProductManager'
 import { CategoryManager } from './CategoryManager'
 import { OrderManager } from './OrderManager'
 import { SettingsManager } from './SettingsManager'
+import { InstallationManager } from './InstallationManager'
 
-type Tab = 'dashboard' | 'products' | 'categories' | 'orders' | 'settings'
+type Tab = 'dashboard' | 'products' | 'categories' | 'orders' | 'installations' | 'settings'
 const AUTH_KEY = 'ags_admin_unlocked'
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
@@ -33,6 +35,7 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'products', label: 'Products', icon: Package },
   { id: 'categories', label: 'Categories', icon: Tags },
   { id: 'orders', label: 'Orders', icon: ClipboardList },
+  { id: 'installations', label: 'Installations', icon: Images },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ]
 
@@ -267,6 +270,7 @@ export function AdminPage() {
         {tab === 'products' && <ProductManager />}
         {tab === 'categories' && <CategoryManager />}
         {tab === 'orders' && <OrderManager />}
+        {tab === 'installations' && <InstallationManager />}
         {tab === 'settings' && <SettingsManager />}
       </div>
     </div>

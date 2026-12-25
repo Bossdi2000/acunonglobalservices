@@ -117,6 +117,24 @@ export function Header() {
             Solar Calculator
           </Link>
           <Link
+            to="/installations"
+            className="shine-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/10 hover:text-white"
+          >
+            Installations
+          </Link>
+          <Link
+            to="/estimate"
+            className="shine-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/10 hover:text-white"
+          >
+            Get Estimate
+          </Link>
+          <Link
+            to="/faq"
+            className="shine-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/10 hover:text-white"
+          >
+            Ask Expert
+          </Link>
+          <Link
             to="/track-order"
             className="shine-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/10 hover:text-white"
           >
@@ -157,6 +175,27 @@ export function Header() {
                   className="glass rounded-full border border-[#f0b030]/35 px-3 py-1.5 text-xs font-semibold text-[#f8c030]"
                 >
                   Load Calculator
+                </Link>
+                <Link
+                  to="/installations"
+                  onClick={() => setMenuOpen(false)}
+                  className="glass rounded-full px-3 py-1.5 text-xs font-semibold text-white/80"
+                >
+                  Installations
+                </Link>
+                <Link
+                  to="/estimate"
+                  onClick={() => setMenuOpen(false)}
+                  className="glass rounded-full px-3 py-1.5 text-xs font-semibold text-white/80"
+                >
+                  Get Estimate
+                </Link>
+                <Link
+                  to="/faq"
+                  onClick={() => setMenuOpen(false)}
+                  className="glass rounded-full px-3 py-1.5 text-xs font-semibold text-white/80"
+                >
+                  Ask Expert
                 </Link>
                 <Link
                   to="/track-order"

@@ -8,8 +8,8 @@ import {
   type ReactNode,
 } from 'react'
 import { BRAND, setActiveWhatsapp } from './config'
-import { CATEGORIES, PRODUCTS } from './data'
-import type { Category, Product } from './types'
+import { CATEGORIES, INSTALLATIONS, PRODUCTS } from './data'
+import type { Category, InstallationProject, Product } from './types'
 
 const STORE_KEY = 'ags_store_v1'
 
@@ -46,6 +46,7 @@ export interface StoreData {
   categories: Category[]
   settings: StoreSettings
   orders: AdminOrder[]
+  installations: InstallationProject[]
 }
 
 export const DEFAULT_SETTINGS: StoreSettings = {
@@ -70,6 +71,7 @@ export const DEFAULT_STORE: StoreData = {
   categories: CATEGORIES,
   settings: DEFAULT_SETTINGS,
   orders: [],
+  installations: INSTALLATIONS,
 }
 
 function loadStore(): StoreData {
@@ -82,6 +84,7 @@ function loadStore(): StoreData {
       categories: Array.isArray(parsed.categories) ? parsed.categories : CATEGORIES,
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      installations: Array.isArray(parsed.installations) ? parsed.installations : INSTALLATIONS,
     }
   } catch {
     return DEFAULT_STORE
@@ -124,6 +127,7 @@ interface StoreContextValue {
   updateCategory: (slug: string, patch: Partial<Category>) => void
   deleteCategory: (slug: string) => void
   updateSettings: (patch: Partial<StoreSettings>) => void
+  setInstallations: (items: InstallationProject[]) => void
   addOrder: (order: AdminOrder) => void
   updateOrderStatus: (id: string, status: AdminOrder['status']) => void
   deleteOrder: (id: string) => void
@@ -187,6 +191,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setData((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }))
   }, [])
 
+  const setInstallations = useCallback((items: InstallationProject[]) => {
+    setData((prev) => ({ ...prev, installations: items }))
+  }, [])
+
   const addOrder = useCallback((order: AdminOrder) => {
     setData((prev) => ({ ...prev, orders: [order, ...prev.orders] }))
   }, [])
@@ -221,6 +229,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         categories: parsed.categories,
         settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
         orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+        installations: Array.isArray(parsed.installations) ? parsed.installations : INSTALLATIONS,
       })
       return true
     } catch {
@@ -241,6 +250,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updateCategory,
     deleteCategory,
     updateSettings,
+    setInstallations,
     addOrder,
     updateOrderStatus,
     deleteOrder,

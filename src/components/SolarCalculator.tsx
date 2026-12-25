@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react'
+﻿import { useMemo, useState, type FormEvent } from 'react'
 import { motion } from 'framer-motion'
 import { BatteryCharging, Calculator, MessageCircle, Minus, Plus, ShoppingBag, Sun, Zap } from 'lucide-react'
 import { calculateSolar, DEFAULT_APPLIANCES, DEFAULT_INPUTS, type CalculatorInputs } from '../lib/calculator'
@@ -26,7 +26,9 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
   const { calcState, setCalcState, addToCart } = useCart()
   const { productMap } = useStore()
   const { navigate } = useRoute()
+  const [mode, setMode] = useState<'appliances' | 'bill'>('appliances')
   const [inputs, setInputs] = useState<CalculatorInputs>(() => loadInputs(calcState))
+  const [monthlyBill, setMonthlyBill] = useState(80000)
 
   const update = (patch: Partial<CalculatorInputs>) => {
     setInputs((prev) => {
@@ -52,6 +54,15 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
   const result = useMemo(() => calculateSolar(inputs, productMap), [inputs, productMap])
   const quickAppliances = DEFAULT_APPLIANCES.filter((a) => QUICK_IDS.includes(a.id))
 
+  const billEstimate = useMemo(() => {
+    const monthlyKwh = Math.max(20, monthlyBill / 220)
+    const dailyKwh = monthlyKwh / 30
+    const inverterKva = Math.max(1.2, (dailyKwh * 0.35))
+    const panelsKw = Math.max(1, dailyKwh / 4.5)
+    const batteryKwh = Math.max(2.5, dailyKwh * 0.6)
+    return { monthlyKwh, dailyKwh, inverterKva, panelsKw, batteryKwh }
+  }, [monthlyBill])
+
   const orderBundle = () => {
     result.checklist.forEach((item) => {
       if (item.productId) addToCart(item.productId, item.quantity)
@@ -59,67 +70,110 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
     navigate('/cart')
   }
 
+  const sendBillEstimate = (e: FormEvent) => {
+    e.preventDefault()
+    openWhatsApp([
+      "Hello Acunon Global Services, I used your quick solar estimate.",
+      "",
+      `Monthly electricity/fuel spend: ${formatNaira(monthlyBill)}`,
+      `Estimated daily use: ${billEstimate.dailyKwh.toFixed(1)} kWh`,
+      `Suggested inverter: ${billEstimate.inverterKva.toFixed(1)} kVA`,
+      `Suggested solar panels: ${billEstimate.panelsKw.toFixed(1)} kW`,
+      `Suggested battery: ${billEstimate.batteryKwh.toFixed(1)} kWh`,
+      "",
+      "Please recommend the right setup and full quote."
+    ].join('\n'))
+  }
+
+  const view = mode === 'bill'
+    ? { load: `${billEstimate.dailyKwh.toFixed(1)} kWh/day`, inverter: `${billEstimate.inverterKva.toFixed(1)} kVA`, battery: `${billEstimate.batteryKwh.toFixed(1)} kWh`, panels: `${billEstimate.panelsKw.toFixed(1)} kW`, price: result.totalPrice }
+    : { load: `${result.totalWatts.toLocaleString()}W`, inverter: `${(result.inverterVa / 1000).toFixed(1)}kVA`, battery: `${(result.nominalWh / 1000).toFixed(1)}kWh`, panels: `${result.arrayWatts.toLocaleString()}W`, price: result.totalPrice }
+
   return (
     <section id="calculator" className={compact ? '' : 'py-6'}>
       <div className="grid gap-6 lg:grid-cols-[1fr_0.9fr]">
         <GlassCard className="p-5 sm:p-7" glow="gold">
-          <div className="mb-4 flex items-center gap-2">
-            <Calculator className="h-5 w-5 text-[#f8c030]" />
-            <h3 className="font-display text-lg font-bold text-white">What do you want to power?</h3>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <Pill active={mode === 'appliances'} onClick={() => setMode('appliances')}>By Appliances</Pill>
+            <Pill active={mode === 'bill'} onClick={() => setMode('bill')}>By Monthly Bill</Pill>
           </div>
-          <p className="text-xs text-white/55">Tap + to add appliances. We’ll estimate the right solar setup.</p>
 
-          <div className="mt-5 space-y-2.5">
-            {quickAppliances.map((def) => {
-              const state = inputs.appliances.find((a) => a.id === def.id)
-              const qty = state?.qty ?? 0
-              return (
-                <div key={def.id} className={`glass flex items-center gap-3 rounded-2xl px-3.5 py-3 ${qty > 0 ? 'border-[#f0b030]/35' : ''}`}>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-white">{def.name}</div>
-                    <div className="text-[11px] text-white/45">{def.watts}W each</div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => setQty(def.id, qty - 1)} className="glass flex h-8 w-8 items-center justify-center rounded-full text-white hover:border-[#f0b030]/50" aria-label={`Decrease ${def.name}`}>
-                      <Minus className="h-3.5 w-3.5" />
-                    </button>
-                    <span className="w-6 text-center text-sm font-bold text-[#f8c030]">{qty}</span>
-                    <button onClick={() => setQty(def.id, qty + 1)} className="glass flex h-8 w-8 items-center justify-center rounded-full text-white hover:border-[#f0b030]/50" aria-label={`Increase ${def.name}`}>
-                      <Plus className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+          {mode === 'appliances' ? (
+            <>
+              <div className="mb-4 flex items-center gap-2">
+                <Calculator className="h-5 w-5 text-[#f8c030]" />
+                <h3 className="font-display text-lg font-bold text-white">What do you want to power?</h3>
+              </div>
+              <p className="text-xs text-white/55">Tap + to add appliances. We’ll estimate the right solar setup.</p>
+              <div className="mt-5 space-y-2.5">
+                {quickAppliances.map((def) => {
+                  const state = inputs.appliances.find((a) => a.id === def.id)
+                  const qty = state?.qty ?? 0
+                  return (
+                    <div key={def.id} className={`glass flex items-center gap-3 rounded-2xl px-3.5 py-3 ${qty > 0 ? 'border-[#f0b030]/35' : ''}`}>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-semibold text-white">{def.name}</div>
+                        <div className="text-[11px] text-white/45">{def.watts}W each</div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => setQty(def.id, qty - 1)} className="glass flex h-8 w-8 items-center justify-center rounded-full text-white hover:border-[#f0b030]/50" aria-label={`Decrease ${def.name}`}>
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="w-6 text-center text-sm font-bold text-[#f8c030]">{qty}</span>
+                        <button onClick={() => setQty(def.id, qty + 1)} className="glass flex h-8 w-8 items-center justify-center rounded-full text-white hover:border-[#f0b030]/50" aria-label={`Increase ${def.name}`}>
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="mt-6 border-t border-white/10 pt-5">
+                <div className="mb-2 text-xs font-semibold text-white/80">How long do you need backup?</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {([6, 12, 24] as const).map((h) => (
+                    <Pill key={h} active={inputs.backupHours === h} onClick={() => applyBackup(h)}>{h} hours</Pill>
+                  ))}
                 </div>
-              )
-            })}
-          </div>
-
-          <div className="mt-6 border-t border-white/10 pt-5">
-            <div className="mb-2 text-xs font-semibold text-white/80">How long do you need backup?</div>
-            <div className="grid grid-cols-3 gap-2">
-              {([6, 12, 24] as const).map((h) => (
-                <Pill key={h} active={inputs.backupHours === h} onClick={() => applyBackup(h)}>
-                  {h} hours
-                </Pill>
-              ))}
-            </div>
-          </div>
+              </div>
+            </>
+          ) : (
+            <form onSubmit={sendBillEstimate} className="space-y-5">
+              <div>
+                <h3 className="font-display text-lg font-bold text-white">Estimate from your monthly spend</h3>
+                <p className="mt-1 text-xs text-white/55">Move the slider to your average monthly electricity/fuel cost.</p>
+              </div>
+              <div className="glass rounded-2xl p-4">
+                <div className="flex items-center justify-between text-xs text-white/55"><span>Monthly spend</span><span className="font-bold text-[#f8c030]">{formatNaira(monthlyBill)}</span></div>
+                <input type="range" min={20000} max={500000} step={5000} value={monthlyBill} onChange={(e) => setMonthlyBill(Number(e.target.value))} className="mt-4 w-full" />
+                <div className="mt-2 flex justify-between text-[10px] text-white/40"><span>{formatNaira(20000)}</span><span>{formatNaira(500000)}</span></div>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Metric icon={<Zap className="h-4 w-4" />} label="Daily Use" value={`${billEstimate.dailyKwh.toFixed(1)} kWh`} />
+                <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Inverter" value={`${billEstimate.inverterKva.toFixed(1)} kVA`} />
+                <Metric icon={<Sun className="h-4 w-4" />} label="Panels" value={`${billEstimate.panelsKw.toFixed(1)} kW`} />
+                <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Battery" value={`${billEstimate.batteryKwh.toFixed(1)} kWh`} />
+              </div>
+              <ShineButton type="submit" variant="whatsapp" className="w-full !py-3.5"><MessageCircle className="h-4 w-4" /> Send This Estimate on WhatsApp</ShineButton>
+            </form>
+          )}
         </GlassCard>
 
         <GlassCard className="p-5 sm:p-7" glow="green">
           <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5ee68d]">Recommended Setup</span>
-          <h3 className="mt-2 font-display text-xl font-extrabold text-white">Simple estimate for your load</h3>
+          <h3 className="mt-2 font-display text-xl font-extrabold text-white">Simple estimate for your needs</h3>
 
           <div className="mt-5 grid grid-cols-2 gap-2.5">
-            <Metric icon={<Zap className="h-4 w-4" />} label="Total Load" value={`${result.totalWatts.toLocaleString()}W`} />
-            <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Inverter" value={`${(result.inverterVa / 1000).toFixed(1)}kVA`} />
-            <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Battery" value={`${(result.nominalWh / 1000).toFixed(1)}kWh`} />
-            <Metric icon={<Sun className="h-4 w-4" />} label="Solar Panels" value={`${result.arrayWatts.toLocaleString()}W`} />
+            <Metric icon={<Zap className="h-4 w-4" />} label={mode === 'bill' ? 'Daily Use' : 'Total Load'} value={view.load} />
+            <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Inverter" value={view.inverter} />
+            <Metric icon={<BatteryCharging className="h-4 w-4" />} label="Battery" value={view.battery} />
+            <Metric icon={<Sun className="h-4 w-4" />} label="Solar Panels" value={view.panels} />
           </div>
 
           <div className="mt-5 rounded-2xl border border-[#f0b030]/25 bg-[#f0b030]/10 p-4">
             <div className="text-xs text-white/65">Estimated bundle price</div>
-            <div className="mt-1 font-display text-2xl font-extrabold text-[#f8c030]">{formatNaira(result.totalPrice)}</div>
-            <p className="mt-1 text-[11px] text-white/50">Final quote confirmed on WhatsApp.</p>
+            <div className="mt-1 font-display text-2xl font-extrabold text-[#f8c030]">{formatNaira(view.price)}</div>
+            <p className="mt-1 text-[11px] text-white/50">Rough estimate. Final quote is confirmed on WhatsApp.</p>
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -132,7 +186,7 @@ export function SolarCalculator({ compact = false }: { compact?: boolean }) {
           </div>
 
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 text-[11px] leading-relaxed text-white/50">
-            Tip: For fridges/freezers we already include startup surge in this estimate.
+            Tip: Use “By Monthly Bill” for a quick budget estimate, or “By Appliances” for a more accurate load.
           </motion.p>
         </GlassCard>
       </div>

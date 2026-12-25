@@ -665,3 +665,39 @@ export const FEATURED_IDS = [
   'inv-4-2',
   'panel-300',
 ]
+
+export const INSTALLATIONS: import("./types").InstallationProject[] = [
+  {
+    id: "inst-1",
+    title: "Home Backup Solar Setup",
+    location: "Lekki, Lagos",
+    systemSize: "3.5kVA Inverter + 5kWh Battery + 2kW Panels",
+    summary: "Reliable day/night power for lights, fans, TV and fridge.",
+    details: "We sized the system around the client's actual daily load, installed neat wiring, configured battery protection, and tested changeover. Result: quiet power with lower generator use.",
+    mediaType: "image",
+    mediaUrl: "/products/solar-550w-a.jpg",
+    date: "2026-02-10",
+  },
+  {
+    id: "inst-2",
+    title: "Shop Solar Power Upgrade",
+    location: "Alaba, Lagos",
+    systemSize: "5kVA Inverter + 10kWh Battery + 4kW Panels",
+    summary: "Stable power for business equipment and lighting.",
+    details: "The client needed steady daytime power and evening backup. We installed a hybrid inverter system with lithium storage and panel array sized for Lagos sun hours.",
+    mediaType: "image",
+    mediaUrl: "/products/inverter-4-2kw.jpg",
+    date: "2026-01-18",
+  },
+  {
+    id: "inst-3",
+    title: "Battery & Inverter Installation",
+    location: "Ojo, Lagos",
+    systemSize: "15kWh LiFePO4 Battery Bank",
+    summary: "Long backup for essential home appliances.",
+    details: "We replaced weak batteries with a lithium bank, balanced the load, and set charging parameters for longer battery life and safer performance.",
+    mediaType: "image",
+    mediaUrl: "/products/battery-15kwh.webp",
+    date: "2025-12-05",
+  },
+];
