@@ -3,7 +3,7 @@ import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { Link, useRoute } from '../lib/router'
 import { ProductCard } from '../components/ProductCard'
-import { GlassCard, Pill, SectionHeader } from '../components/ui'
+import { CategoryDropdown, GlassCard, Pill, SectionHeader } from '../components/ui'
 
 export function Shop({ categorySlug }: { categorySlug?: string }) {
   const { data } = useStore()
@@ -78,15 +78,12 @@ export function Shop({ categorySlug }: { categorySlug?: string }) {
             <Pill active={onlyInStock} onClick={() => setOnlyInStock((v) => !v)}>In Stock</Pill>
           </div>
         </div>
-        <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
-          <Pill active={activeCategory === 'all'} onClick={() => navigate('/shop')}>
-            All Products
-          </Pill>
-          {data.categories.map((c) => (
-            <Link key={c.slug} to={`/categories/${c.slug}`}>
-              <Pill active={activeCategory === c.slug}>{c.name}</Pill>
-            </Link>
-          ))}
+        <div className="mt-4">
+          <CategoryDropdown
+            categories={data.categories}
+            value={activeCategory}
+            onChange={(slug) => navigate(slug === 'all' ? '/shop' : `/categories/${slug}`)}
+          />
         </div>
       </GlassCard>
 

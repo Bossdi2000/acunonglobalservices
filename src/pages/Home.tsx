@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Calculator,
   Check,
-  ChevronDown,
   Copy,
   MapPin,
   Navigation,
@@ -15,7 +14,7 @@ import { FEATURED_IDS } from '../lib/data'
 import { useStore } from '../lib/store'
 import { Link } from '../lib/router'
 import { ProductRowCard } from '../components/ProductCard'
-import { GlassCard, Reveal, SectionHeader, ShineButton } from '../components/ui'
+import { CategoryDropdown, GlassCard, Reveal, SectionHeader, ShineButton } from '../components/ui'
 import { SolarCalculator } from '../components/SolarCalculator'
 
 const CAT_ICON: Record<string, string> = {
@@ -97,13 +96,13 @@ export function Home() {
               </p>
               <div className="mt-7 flex gap-2.5">
                 <Link to="/shop" className="flex-1">
-                  <ShineButton variant="gold" className="w-full whitespace-nowrap !px-3 !py-3 text-[11px] sm:!px-4 sm:text-sm">
-                    <ShoppingBag className="h-4 w-4" /> Shop Now
+                  <ShineButton variant="gold" className="w-full whitespace-nowrap !px-3 !py-2 text-[11px] sm:!px-5 sm:!py-2.5 sm:text-xs">
+                    <ShoppingBag className="h-3.5 w-3.5" /> Shop Now
                   </ShineButton>
                 </Link>
                 <Link to="/calculator" className="flex-1">
-                  <ShineButton variant="glass" className="w-full whitespace-nowrap !px-3 !py-3 text-[11px] sm:!px-4 sm:text-sm">
-                    <Calculator className="h-4 w-4 text-[#f8c030]" /> Calculate Load
+                  <ShineButton variant="gold" className="w-full whitespace-nowrap !px-3 !py-2 text-[11px] sm:!px-5 sm:!py-2.5 sm:text-xs">
+                    <Calculator className="h-3.5 w-3.5" /> Calculate Load
                   </ShineButton>
                 </Link>
               </div>
@@ -157,21 +156,8 @@ export function Home() {
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-5">
         <Reveal>
           <SectionHeader eyebrow="Catalog" title="Browse Items" subtitle="Pick a category and browse matching products." />
-          <div className="mb-6 max-w-md">
-            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-white/55">Category</label>
-            <div className="relative">
-              <select
-                value={browseFilter}
-                onChange={(e) => setBrowseFilter(e.target.value)}
-                className="glass w-full appearance-none rounded-2xl px-4 py-3 pr-10 text-sm font-semibold text-white focus:border-[#f0b030]/50 focus:outline-none"
-              >
-                <option value="all" className="bg-[#11150e]">All Equipment</option>
-                {categories.map((c) => (
-                  <option key={c.slug} value={c.slug} className="bg-[#11150e]">{c.name}</option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#f8c030]" />
-            </div>
+          <div className="mb-6">
+            <CategoryDropdown categories={categories} value={browseFilter} onChange={setBrowseFilter} />
           </div>
           <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-3 sm:-mx-5 sm:px-5">
             {browseProducts.map((p) => (
