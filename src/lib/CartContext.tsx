@@ -1,0 +1,209 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { formatNaira, openWhatsApp, waLink } from './config'
+import { useStore } from './store'
+import type { CartItem, GuestOrder } from './types'
+
+const CART_KEY = 'ags_cart_v1'
+const ORDERS_KEY = 'ags_orders_v1'
+const CALC_KEY = 'ags_calc_v1'
+const CUSTOMER_KEY = 'ags_customer_v1'
+
+export interface CustomerDetails {
+  name: string
+  phone: string
+  state: string
+  address: string
+  note: string
+}
+
+interface CartContextValue {
+  items: CartItem[]
+  count: number
+  subtotal: number
+  orders: GuestOrder[]
+  customer: CustomerDetails
+  calcState: string | null
+  addToCart: (productId: string, quantity?: number) => void
+  updateQty: (productId: string, quantity: number) => void
+  removeFromCart: (productId: string) => void
+  clearCart: () => void
+  setCustomer: (details: Partial<CustomerDetails>) => void
+  setCalcState: (state: string | null) => void
+  orderMessage: (details?: Partial<CustomerDetails>) => string
+  placeWhatsAppOrder: (details?: Partial<CustomerDetails>) => GuestOrder | null
+  getOrderWaLink: (order: GuestOrder) => string
+}
+
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : fallback
+  } catch {
+    return fallback
+  }
+}
+
+function writeJson(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+const CartContext = createContext<CartContextValue | null>(null)
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const { productMap } = useStore()
+  const [items, setItems] = useState<CartItem[]>(() => readJson<CartItem[]>(CART_KEY, []))
+  const [orders, setOrders] = useState<GuestOrder[]>(() => readJson<GuestOrder[]>(ORDERS_KEY, []))
+  const [customer, setCustomerState] = useState<CustomerDetails>(() =>
+    readJson<CustomerDetails>(CUSTOMER_KEY, { name: '', phone: '', state: '', address: '', note: '' }),
+  )
+  const [calcState, setCalcStateState] = useState<string | null>(() => readJson<string | null>(CALC_KEY, null))
+
+  useEffect(() => writeJson(CART_KEY, items), [items])
+  useEffect(() => writeJson(ORDERS_KEY, orders), [orders])
+  useEffect(() => writeJson(CUSTOMER_KEY, customer), [customer])
+  useEffect(() => writeJson(CALC_KEY, calcState), [calcState])
+
+  const addToCart = useCallback((productId: string, quantity = 1) => {
+    if (!productMap[productId]) return
+    setItems((prev) => {
+      const existing = prev.find((i) => i.productId === productId)
+      if (existing) {
+        return prev.map((i) =>
+          i.productId === productId ? { ...i, quantity: Math.min(99, i.quantity + quantity) } : i,
+        )
+      }
+      return [...prev, { productId, quantity }]
+    })
+  }, [productMap])
+
+  const updateQty = useCallback((productId: string, quantity: number) => {
+    setItems((prev) =>
+      quantity <= 0
+        ? prev.filter((i) => i.productId !== productId)
+        : prev.map((i) => (i.productId === productId ? { ...i, quantity: Math.min(99, quantity) } : i)),
+    )
+  }, [])
+
+  const removeFromCart = useCallback((productId: string) => {
+    setItems((prev) => prev.filter((i) => i.productId !== productId))
+  }, [])
+
+  const clearCart = useCallback(() => setItems([]), [])
+
+  const setCustomer = useCallback((details: Partial<CustomerDetails>) => {
+    setCustomerState((prev) => ({ ...prev, ...details }))
+  }, [])
+
+  const setCalcState = useCallback((state: string | null) => setCalcStateState(state), [])
+
+  const validItems = useMemo(
+    () => items.filter((i) => productMap[i.productId]).map((i) => ({ ...i, product: productMap[i.productId] })),
+    [items, productMap],
+  )
+
+  const count = useMemo(() => validItems.reduce((s, i) => s + i.quantity, 0), [validItems])
+  const subtotal = useMemo(() => validItems.reduce((s, i) => s + i.product.price * i.quantity, 0), [validItems])
+
+  const orderMessage = useCallback(
+    (details?: Partial<CustomerDetails>) => {
+      const d = { ...customer, ...details }
+      const lines = [
+        `Hello Acunon Global Services, I'd like to place an order:`,
+        ``,
+        ...validItems.map(
+          (i, idx) =>
+            `${idx + 1}. ${i.product.name} × ${i.quantity} — ${formatNaira(i.product.price * i.quantity)}`,
+        ),
+        ``,
+        `Total: ${formatNaira(subtotal)}`,
+        ``,
+        ...(d.name ? [`Name: ${d.name}`] : []),
+        ...(d.phone ? [`Phone: ${d.phone}`] : []),
+        ...(d.state ? [`State: ${d.state}`] : []),
+        ...(d.address ? [`Delivery Address: ${d.address}`] : []),
+        ...(d.note ? [`Note: ${d.note}`] : []),
+        ``,
+        `Please confirm availability, delivery cost and how to complete payment.`,
+      ]
+      return lines.join('\n')
+    },
+    [customer, validItems, subtotal],
+  )
+
+  const placeWhatsAppOrder = useCallback(
+    (details?: Partial<CustomerDetails>) => {
+      if (!validItems.length) return null
+      const d = { ...customer, ...details }
+      if (details) setCustomer(details)
+      const order: GuestOrder = {
+        id: `AGS-${Date.now().toString().slice(-8)}`,
+        createdAt: new Date().toISOString(),
+        items: validItems.map((i) => ({
+          productId: i.productId,
+          name: i.product.name,
+          quantity: i.quantity,
+          price: i.product.price,
+          image: i.product.image,
+        })),
+        total: subtotal,
+        customerName: d.name,
+        customerPhone: d.phone,
+        state: d.state,
+        address: d.address,
+        note: d.note,
+        status: 'Awaiting WhatsApp Confirmation',
+        channel: 'WhatsApp',
+      }
+      setOrders((prev) => [order, ...prev].slice(0, 30))
+      openWhatsApp(orderMessage(d))
+      return order
+    },
+    [validItems, subtotal, customer, setCustomer, orderMessage],
+  )
+
+  const getOrderWaLink = useCallback((order: GuestOrder) => {
+    const msg = [
+      `Hello Acunon Global Services, I'm following up on order ${order.id}.`,
+      ``,
+      ...order.items.map((i, idx) => `${idx + 1}. ${i.name} × ${i.quantity} — ${formatNaira(i.price * i.quantity)}`),
+      ``,
+      `Total: ${formatNaira(order.total)}`,
+      `Status: ${order.status}`,
+      ...(order.customerName ? [`Name: ${order.customerName}`] : []),
+      ...(order.customerPhone ? [`Phone: ${order.customerPhone}`] : []),
+      ``,
+      `Please confirm availability and delivery.`,
+    ].join('\n')
+    return waLink(msg)
+  }, [])
+
+  const value: CartContextValue = {
+    items,
+    count,
+    subtotal,
+    orders,
+    customer,
+    calcState,
+    addToCart,
+    updateQty,
+    removeFromCart,
+    clearCart,
+    setCustomer,
+    setCalcState,
+    orderMessage,
+    placeWhatsAppOrder,
+    getOrderWaLink,
+  }
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext)
+  if (!ctx) throw new Error('useCart must be used inside CartProvider')
+  return ctx
+}
