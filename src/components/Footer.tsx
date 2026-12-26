@@ -23,7 +23,7 @@ export function Footer() {
             />
             <div className="min-w-0">
               <div className="font-display text-lg font-extrabold text-gradient-gold sm:text-xl">
-                {s.shortName.toUpperCase()}
+                AGS ENERGY
               </div>
               <p className="mt-0.5 max-w-sm text-xs leading-relaxed text-white/55">
                 {s.tagline} · Genuine solar equipment, expert sizing and nationwide delivery.
