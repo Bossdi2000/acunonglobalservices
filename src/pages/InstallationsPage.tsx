@@ -33,8 +33,10 @@ export function InstallationsPage() {
               <div className="aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#141a12]">
                 {item.mediaType === 'video' ? (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1f2619] to-[#10140d] text-[#f8c030]"><PlayCircle className="h-6 w-6" /></div>
-                ) : (
+                ) : item.mediaUrl ? (
                   <img src={item.mediaUrl} alt={item.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1f2619] to-[#10140d] text-[#f8c030]/60"><ImageIcon className="h-5 w-5" /></div>
                 )}
               </div>
               <div className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#f8c030]/80">Project {idx + 1}</div>
@@ -51,15 +53,19 @@ export function InstallationsPage() {
           {selected ? (
             <>
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#11160f] sm:aspect-[16/10]">
-                {selected.mediaType === 'video' ? (
+                {selected.mediaType === 'video' && selected.mediaUrl ? (
                   <video src={selected.mediaUrl} controls playsInline preload="metadata" className="h-full w-full object-cover" />
-                ) : (
+                ) : selected.mediaUrl ? (
                   <img src={selected.mediaUrl} alt={selected.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1f2619] to-[#10140d] text-[#f8c030]/50"><ImageIcon className="h-10 w-10" /></div>
                 )}
-                <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#f0b030]/40 bg-black/60 px-2.5 py-1 text-[10px] font-bold text-[#f8c030] backdrop-blur">
-                  {selected.mediaType === 'video' ? <PlayCircle className="h-3.5 w-3.5" /> : <ImageIcon className="h-3.5 w-3.5" />}
-                  {selected.mediaType === 'video' ? 'Installation Video' : 'Installation Photo'}
-                </span>
+                {selected.mediaUrl && (
+                  <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#f0b030]/40 bg-black/60 px-2.5 py-1 text-[10px] font-bold text-[#f8c030] backdrop-blur">
+                    {selected.mediaType === 'video' ? <PlayCircle className="h-3.5 w-3.5" /> : <ImageIcon className="h-3.5 w-3.5" />}
+                    {selected.mediaType === 'video' ? 'Installation Video' : 'Installation Photo'}
+                  </span>
+                )}
               </div>
               <div className="break-words p-2 pt-4 sm:p-2 sm:pt-5">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] text-white/55">
@@ -93,8 +99,10 @@ export function InstallationsPage() {
               <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-[#141a12]">
                 {item.mediaType === 'video' ? (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1f2619] to-[#10140d] text-[#f8c030]"><PlayCircle className="h-7 w-7" /></div>
-                ) : (
+                ) : item.mediaUrl ? (
                   <img src={item.mediaUrl} alt={item.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1f2619] to-[#10140d] text-[#f8c030]/60"><ImageIcon className="h-5 w-5" /></div>
                 )}
               </div>
               <div className="min-w-0 flex-1">

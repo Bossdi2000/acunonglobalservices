@@ -19,7 +19,7 @@ function blank(): InstallationProject {
 }
 
 export function InstallationManager() {
-  const { data, setInstallations } = useStore()
+  const { data, addInstallation, deleteInstallation, saving, saveError } = useStore()
   const items = data.installations ?? []
   const [draft, setDraft] = useState<InstallationProject>(blank)
   const [busy, setBusy] = useState(false)
@@ -32,7 +32,7 @@ export function InstallationManager() {
     setMediaError('')
     setBusy(true)
     try {
-      const url = await compressImage(file, 1280, 0.8)
+      const url = await compressImage(file, 960, 0.65)
       set({ mediaType: 'image', mediaUrl: url })
     } catch {
       setMediaError('Could not read that image. Try a different file.')
@@ -61,12 +61,12 @@ export function InstallationManager() {
 
   const add = (e: FormEvent) => {
     e.preventDefault()
-    if (!draft.title.trim() || !draft.mediaUrl) return
-    setInstallations([draft, ...items])
+    if (!draft.title.trim()) return
+    void addInstallation(draft)
     setDraft(blank())
   }
 
-  const remove = (id: string) => setInstallations(items.filter((i) => i.id !== id))
+  const remove = (id: string) => void deleteInstallation(id)
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
@@ -95,7 +95,7 @@ export function InstallationManager() {
 
           {mediaError && <div className="rounded-xl border border-red-400/35 bg-red-500/10 px-3 py-2 text-xs text-red-200">{mediaError}</div>}
 
-          {draft.mediaUrl && (
+          {draft.mediaUrl ? (
             <div className="relative overflow-hidden rounded-2xl border border-[#f0b030]/30 bg-[#11160f]">
               {draft.mediaType === 'video' ? (
                 <video src={draft.mediaUrl} controls playsInline className="h-40 w-full object-cover" />
@@ -103,10 +103,20 @@ export function InstallationManager() {
                 <img src={draft.mediaUrl} alt="Preview" className="h-40 w-full object-cover" />
               )}
             </div>
+          ) : (
+            <div className="flex h-32 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#11160f] text-xs text-white/40">
+              <ImageIcon className="h-4 w-4" /> Optional: upload a photo or video above
+            </div>
           )}
 
-          <ShineButton type="submit" variant="gold" className="w-full !py-3" disabled={busy || !draft.title.trim() || !draft.mediaUrl}>
-            <Plus className="h-4 w-4" /> Publish Installation
+          {(saving || saveError) && (
+            <div className={`rounded-xl border px-3 py-2 text-xs ${saveError ? 'border-red-400/35 bg-red-500/10 text-red-200' : 'border-[#f0b030]/30 bg-[#f8c030]/10 text-[#f8c030]'}`}>
+              {saveError || 'Saving to cloud...'}
+            </div>
+          )}
+
+          <ShineButton type="submit" variant="gold" className="w-full !py-3" disabled={busy || saving || !draft.title.trim()}>
+            <Plus className="h-4 w-4" /> {saving ? 'Saving to cloud...' : 'Publish Installation'}
           </ShineButton>
         </form>
       </GlassCard>
@@ -119,8 +129,10 @@ export function InstallationManager() {
               <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-[#141a12]">
                 {item.mediaType === 'video' ? (
                   <div className="flex h-full w-full items-center justify-center text-[#f8c030]"><PlayCircle className="h-6 w-6" /></div>
-                ) : (
+                ) : item.mediaUrl ? (
                   <img src={item.mediaUrl} alt={item.title} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-[#f8c030]/60"><ImageIcon className="h-5 w-5" /></div>
                 )}
               </div>
               <div className="min-w-0 flex-1">

@@ -140,6 +140,8 @@ interface StoreContextValue {
   updateCategory: (slug: string, patch: Partial<Category>) => Promise<void>
   deleteCategory: (slug: string) => Promise<void>
   updateSettings: (patch: Partial<StoreSettings>) => Promise<void>
+  addInstallation: (item: InstallationProject) => Promise<void>
+  deleteInstallation: (id: string) => Promise<void>
   setInstallations: (items: InstallationProject[]) => Promise<void>
   addOrder: (order: AdminOrder) => Promise<void>
   updateOrderStatus: (id: string, status: AdminOrder['status']) => Promise<void>
@@ -303,6 +305,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return runSync(() => sync.saveSettings(updated))
   }, [runSync])
 
+  const addInstallation = useCallback((item: InstallationProject) => {
+    const next = [item, ...dataRef.current.installations]
+    setData((prev) => ({ ...prev, installations: [item, ...prev.installations] }))
+    dataRef.current = { ...dataRef.current, installations: next }
+    return runSync(() => sync.upsertInstallation(item, -1))
+  }, [runSync])
+
+  const deleteInstallation = useCallback((id: string) => {
+    const next = dataRef.current.installations.filter((i) => i.id !== id)
+    setData((prev) => ({ ...prev, installations: prev.installations.filter((i) => i.id !== id) }))
+    dataRef.current = { ...dataRef.current, installations: next }
+    return runSync(() => sync.deleteInstallation(id))
+  }, [runSync])
+
   const setInstallations = useCallback((items: InstallationProject[]) => {
     setData((prev) => ({ ...prev, installations: items }))
     return runSync(() => sync.syncInstallations(items))
@@ -382,6 +398,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updateCategory,
     deleteCategory,
     updateSettings,
+    addInstallation,
+    deleteInstallation,
     setInstallations,
     addOrder,
     updateOrderStatus,

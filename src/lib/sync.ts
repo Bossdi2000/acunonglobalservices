@@ -140,6 +140,20 @@ export const sync = {
     const { error } = await supabase.from('orders').delete().eq('id', id)
     if (error) throw error
   },
+  async upsertInstallation(item: InstallationProject, sortOrder = -1): Promise<void> {
+    if (!supabase) return
+    const { error } = await supabase.from('installations').upsert({
+      id: item.id,
+      data: item,
+      sort_order: sortOrder,
+    })
+    if (error) throw error
+  },
+  async deleteInstallation(id: string): Promise<void> {
+    if (!supabase) return
+    const { error } = await supabase.from('installations').delete().eq('id', id)
+    if (error) throw error
+  },
   async syncInstallations(items: InstallationProject[]): Promise<void> {
     if (!supabase) return
     const client = supabase
