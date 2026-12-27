@@ -82,12 +82,12 @@ export function SettingsManager() {
         <GlassCard className="p-5" glow="green">
           <h3 className="mb-4 text-sm font-extrabold text-[#5ee68d]">Admin Access</h3>
           <Input
-            label="Admin PIN (change from default 1234)"
+            label="New Admin PIN (leave blank to keep current)"
             value={form.adminPin}
             onChange={(v) => setForm({ ...form, adminPin: v })}
           />
           <p className="mt-2 text-[11px] text-white/45">
-            This PIN protects this browser&apos;s admin view only. It is not a server-side login; use a backend before exposing real customer data.
+            Verified on the server. All catalog, order, and settings changes require admin authentication.
           </p>
         </GlassCard>
 

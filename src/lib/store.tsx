@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { BRAND, setActiveWhatsapp } from './config'
 import { CATEGORIES, INSTALLATIONS, PRODUCTS } from './data'
-import { fetchRemoteStore, replaceRemoteStore, seedRemoteStore, subscribeRemote, sync } from './sync'
+import { fetchAdminOrders, fetchRemoteStore, getAdminToken, replaceRemoteStore, subscribeRemote, sync } from './sync'
 import type { Category, InstallationProject, Product } from './types'
 
 const STORE_KEY = 'ags_store_v1'
@@ -65,7 +65,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   heroSubtitle:
     'Genuine monocrystalline panels, hybrid pure sine wave inverters and long-life LiFePO4 batteries at honest prices â€” sized to your actual load with expert WhatsApp support and nationwide delivery.',
   announcement: 'Alaba International Market, Ojo, Lagos Â· Nationwide delivery',
-  adminPin: '1234',
+  adminPin: '',
 }
 
 export const DEFAULT_STORE: StoreData = {
@@ -140,6 +140,7 @@ interface StoreContextValue {
   updateCategory: (slug: string, patch: Partial<Category>) => Promise<void>
   deleteCategory: (slug: string) => Promise<void>
   updateSettings: (patch: Partial<StoreSettings>) => Promise<void>
+  refreshAdminOrders: () => Promise<void>
   addInstallation: (item: InstallationProject) => Promise<void>
   deleteInstallation: (id: string) => Promise<void>
   setInstallations: (items: InstallationProject[]) => Promise<void>
@@ -171,13 +172,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const remote = await fetchRemoteStore()
       if (epochRef.current !== epoch) return
       if (remote) {
-        setData(remote)
+        setData((prev) => ({ ...remote, orders: prev.orders }))
         setSaveError(null)
         setSyncStatus('live')
       }
     } catch (e) {
       setSyncStatus('offline')
       setSaveError(`Cloud sync error: ${e instanceof Error ? e.message : 'offline'}`)
+    }
+  }, [])
+
+  const refreshAdminOrders = useCallback(async () => {
+    if (!getAdminToken()) {
+      setData((prev) => (prev.orders.length ? { ...prev, orders: [] } : prev))
+      return
+    }
+    if (busyRef.current > 0) return
+    try {
+      const orders = await fetchAdminOrders()
+      setData((prev) => ({ ...prev, orders }))
+    } catch {
+      setSyncStatus('offline')
     }
   }, [])
 
@@ -211,16 +226,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let active = true
     const epoch = epochRef.current
     fetchRemoteStore()
-      .then(async (remote) => {
+      .then((remote) => {
         if (!active || epochRef.current !== epoch) return
         if (remote) {
-          setData(remote)
+          setData((prev) => ({ ...remote, orders: prev.orders }))
           setSyncStatus('live')
+          setSaveError(null)
         } else {
-          await seedRemoteStore(dataRef.current)
-          if (active) setSyncStatus('live')
+          setSyncStatus('offline')
+          setSaveError('Store not connected to cloud. Please try again.')
         }
-        setSaveError(null)
+        if (getAdminToken()) void refreshAdminOrders()
       })
       .catch(() => {
         if (active) setSyncStatus('offline')
@@ -237,7 +253,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       unsubscribe()
       if (refreshTimer.current) clearTimeout(refreshTimer.current)
     }
-  }, [refreshRemote])
+  }, [refreshRemote, refreshAdminOrders])
 
   useEffect(() => {
     setActiveWhatsapp(data.settings.whatsapp)
@@ -367,11 +383,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         installations: Array.isArray(parsed.installations) ? parsed.installations : INSTALLATIONS,
       }
       setData(next)
-      void runSync(async () => {
-        await sync.saveSettings(next.settings)
-        await sync.syncInstallations(next.installations)
-        await replaceRemoteStore(next)
-      })
+      void runSync(() => replaceRemoteStore(next))
       return true
     } catch {
       return false
@@ -398,6 +410,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updateCategory,
     deleteCategory,
     updateSettings,
+    refreshAdminOrders,
     addInstallation,
     deleteInstallation,
     setInstallations,

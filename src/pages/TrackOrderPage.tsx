@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { CheckCircle2, MapPin, MessageCircle, PackageSearch, Search, ShoppingBag } from 'lucide-react'
 import { formatNaira } from '../lib/config'
 import { useStore } from '../lib/store'
+import { lookupOrderStatus, type TrackedOrder } from '../lib/sync'
 import { useCart } from '../lib/CartContext'
 import { Link } from '../lib/router'
 import { GlassCard, ShineButton } from '../components/ui'
@@ -11,10 +12,24 @@ export function TrackOrderPage() {
   const { data } = useStore()
   const [lookup, setLookup] = useState('')
   const [showLookup, setShowLookup] = useState(false)
+  const [cloudOrder, setCloudOrder] = useState<TrackedOrder | null>(null)
+  const [checked, setChecked] = useState(false)
+  const [checking, setChecking] = useState(false)
 
-  const cloudOrder = lookup.trim()
-    ? data.orders.find((o) => o.id.toLowerCase() === lookup.trim().toLowerCase())
-    : undefined
+  const check = async (e: FormEvent) => {
+    e.preventDefault()
+    const id = lookup.trim().toUpperCase()
+    if (!id) return
+    setChecking(true)
+    try {
+      setCloudOrder(await lookupOrderStatus(id))
+    } catch {
+      setCloudOrder(null)
+    } finally {
+      setChecked(true)
+      setChecking(false)
+    }
+  }
 
   const waLink = (id: string) => {
     const text = `Hello, I want to check the status of order ${id}.`
@@ -43,16 +58,18 @@ export function TrackOrderPage() {
         </button>
         {showLookup && (
           <div className="mt-4 space-y-3">
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <form onSubmit={check} className="flex flex-col gap-2 sm:flex-row">
               <input
                 value={lookup}
                 onChange={(e) => setLookup(e.target.value)}
                 placeholder="e.g. AGS-12345678"
                 className="glass min-w-0 flex-1 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none"
               />
-              <ShineButton variant="gold" className="!py-2.5">Check Status</ShineButton>
-            </div>
-            {lookup.trim() && !cloudOrder && (
+              <ShineButton type="submit" variant="gold" className="!py-2.5" disabled={checking}>
+                {checking ? 'Checking...' : 'Check Status'}
+              </ShineButton>
+            </form>
+            {checked && !cloudOrder && (
               <p className="text-xs text-white/55">No order found with that ID. Double-check and try again.</p>
             )}
             {cloudOrder && (

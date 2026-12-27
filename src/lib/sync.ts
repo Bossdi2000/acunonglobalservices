@@ -2,7 +2,76 @@ import { supabase } from './supabase'
 import { DEFAULT_SETTINGS, DEFAULT_STORE, type AdminOrder, type StoreData, type StoreSettings } from './store'
 import type { Category, InstallationProject, Product } from './types'
 
-type Row = { data: Record<string, unknown>; sort_order?: number }
+type Row = { data: Record<string, unknown>; sort_order?: number; created_at?: string; status?: string; id?: string }
+
+export const ADMIN_TOKEN_KEY = 'ags_admin_token'
+
+export function getAdminToken(): string {
+  try {
+    return sessionStorage.getItem(ADMIN_TOKEN_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+function fnUrl(path: string): string {
+  return `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${path}`
+}
+
+async function fnRequest<T>(path: string, body?: unknown, token = ''): Promise<T> {
+  const headers: Record<string, string> = {
+    apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+  }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (token) headers.Authorization = `Bearer ${token}`
+  const res = await fetch(fnUrl(path), {
+    method: body === undefined ? 'GET' : 'POST',
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`)
+  return json as T
+}
+
+async function adminInvoke(action: string, payload?: unknown): Promise<void> {
+  if (!supabase) return
+  const token = getAdminToken()
+  if (!token) throw new Error('Admin session expired. Unlock again.')
+  await fnRequest('admin-action', { action, payload }, token)
+}
+
+export async function verifyAdminPin(pin: string): Promise<string> {
+  const { token } = await fnRequest<{ token: string }>('admin-auth', { pin })
+  return token
+}
+
+export async function fetchAdminOrders(): Promise<AdminOrder[]> {
+  if (!supabase || !getAdminToken()) return []
+  const { orders } = await fnRequest<{ orders: Row[] }>('admin-action', { action: 'get_orders' }, getAdminToken())
+  return (orders ?? []).map((r) => ({
+    ...(r.data as unknown as AdminOrder),
+    id: String(r.id ?? (r.data as { id?: string }).id ?? ''),
+    status: (r.status as AdminOrder['status']) ?? 'New',
+    createdAt: String(r.created_at ?? (r.data as { createdAt?: string }).createdAt ?? ''),
+  }))
+}
+
+export type TrackedOrder = {
+  id: string
+  status: string
+  createdAt: string
+  customerName: string
+  state: string
+  items: AdminOrder['items']
+  total: number
+}
+
+export async function lookupOrderStatus(id: string): Promise<TrackedOrder | null> {
+  if (!supabase) return null
+  const { order } = await fnRequest<{ order: TrackedOrder | null }>('track-order', { id })
+  return order
+}
 
 function rowsToArray<T>(rows: Row[] | null | undefined): T[] {
   return (rows ?? [])
@@ -14,170 +83,78 @@ function rowsToArray<T>(rows: Row[] | null | undefined): T[] {
 export async function fetchRemoteStore(): Promise<StoreData | null> {
   if (!supabase) return null
 
-  const [settingsRes, categoriesRes, productsRes, ordersRes, installationsRes] = await Promise.all([
-    supabase.from('settings').select('data').eq('id', 'main').maybeSingle(),
+  const [settingsRes, categoriesRes, productsRes, installationsRes] = await Promise.all([
+    fnRequest<{ data: Partial<StoreSettings> | null }>('public-settings'),
     supabase.from('categories').select('data, sort_order').order('sort_order'),
     supabase.from('products').select('data, sort_order').order('sort_order'),
-    supabase.from('orders').select('data, created_at').order('created_at', { ascending: false }),
     supabase.from('installations').select('data, sort_order').order('sort_order'),
   ])
 
-  for (const r of [settingsRes, categoriesRes, productsRes, ordersRes, installationsRes]) {
+  for (const r of [categoriesRes, productsRes, installationsRes]) {
     if (r.error) throw r.error
   }
 
   if (!settingsRes.data) return null
 
   return {
-    settings: { ...DEFAULT_SETTINGS, ...(settingsRes.data.data as unknown as Partial<StoreSettings>) },
+    settings: { ...DEFAULT_SETTINGS, ...settingsRes.data },
     categories: rowsToArray<Category>(categoriesRes.data as Row[]),
     products: rowsToArray<Product>(productsRes.data as Row[]),
-    orders: rowsToArray<AdminOrder>(ordersRes.data as Row[]),
+    orders: [],
     installations: rowsToArray<InstallationProject>(installationsRes.data as Row[]),
   }
 }
 
 export async function seedRemoteStore(data: StoreData = DEFAULT_STORE): Promise<void> {
   if (!supabase) return
-
-  const { error: sErr } = await supabase.from('settings').upsert({ id: 'main', data: data.settings })
-  if (sErr) throw sErr
-
-  if (data.categories.length) {
-    const { error } = await supabase.from('categories').upsert(
-      data.categories.map((c, i) => ({ slug: c.slug, data: c, sort_order: i })),
-    )
-    if (error) throw error
-  }
-  if (data.products.length) {
-    const { error } = await supabase.from('products').upsert(
-      data.products.map((p, i) => ({ id: p.id, slug: p.slug, category: p.category, data: p, sort_order: i })),
-    )
-    if (error) throw error
-  }
-  if (data.orders.length) {
-    const { error } = await supabase.from('orders').upsert(
-      data.orders.map((o) => ({ id: o.id, status: o.status, data: o, created_at: o.createdAt })),
-    )
-    if (error) throw error
-  }
-  if (data.installations.length) {
-    const { error } = await supabase.from('installations').upsert(
-      data.installations.map((item, i) => ({ id: item.id, data: item, sort_order: i })),
-    )
-    if (error) throw error
-  }
+  await adminInvoke('seed_store', { data })
 }
 
 export async function replaceRemoteStore(data: StoreData): Promise<void> {
   if (!supabase) return
-
-  await Promise.all([
-    supabase.from('categories').delete().neq('slug', ''),
-    supabase.from('products').delete().neq('id', ''),
-    supabase.from('orders').delete().neq('id', ''),
-    supabase.from('installations').delete().neq('id', ''),
-  ])
-  await seedRemoteStore(data)
+  await adminInvoke('replace_store', { data })
 }
 
 export const sync = {
   async saveSettings(settings: StoreSettings): Promise<void> {
-    if (!supabase) return
-    const { error } = await supabase.from('settings').upsert({ id: 'main', data: settings })
-    if (error) throw error
+    await adminInvoke('save_settings', { settings })
   },
   async upsertProduct(product: Product, sortOrder = 0): Promise<void> {
-    if (!supabase) return
-    const { error } = await supabase.from('products').upsert({
-      id: product.id,
-      slug: product.slug,
-      category: product.category,
-      data: product,
-      sort_order: sortOrder,
-    })
-    if (error) throw error
+    await adminInvoke('upsert_product', { product, sortOrder })
   },
   async updateProductData(product: Product): Promise<void> {
-    if (!supabase) return
-    const { error } = await supabase
-      .from('products')
-      .update({ slug: product.slug, category: product.category, data: product, updated_at: new Date().toISOString() })
-      .eq('id', product.id)
-    if (error) throw error
+    await adminInvoke('update_product_data', { product })
   },
   async deleteProduct(id: string): Promise<void> {
-    if (!supabase) return
-    const { error } = await supabase.from('products').delete().eq('id', id)
-    if (error) throw error
+    await adminInvoke('delete_product', { id })
   },
   async upsertCategory(category: Category, sortOrder = 0): Promise<void> {
-    if (!supabase) return
-    const { error } = await supabase.from('categories').upsert({
-      slug: category.slug,
-      data: category,
-      sort_order: sortOrder,
-    })
-    if (error) throw error
+    await adminInvoke('upsert_category', { category, sortOrder })
   },
   async deleteCategory(slug: string): Promise<void> {
-    if (!supabase) return
-    const { error } = await supabase.from('categories').delete().eq('slug', slug)
-    if (error) throw error
+    await adminInvoke('delete_category', { slug })
   },
   async upsertOrder(order: AdminOrder): Promise<void> {
-    if (!supabase) return
-    const { error } = await supabase.from('orders').upsert({
-      id: order.id,
-      status: order.status,
-      data: order,
-      created_at: order.createdAt,
-    })
-    if (error) throw error
+    await adminInvoke('upsert_order', { order })
   },
   async deleteOrder(id: string): Promise<void> {
-    if (!supabase) return
-    const { error } = await supabase.from('orders').delete().eq('id', id)
-    if (error) throw error
+    await adminInvoke('delete_order', { id })
   },
   async upsertInstallation(item: InstallationProject, sortOrder = -1): Promise<void> {
-    if (!supabase) return
-    const { error } = await supabase.from('installations').upsert({
-      id: item.id,
-      data: item,
-      sort_order: sortOrder,
-    })
-    if (error) throw error
+    await adminInvoke('upsert_installation', { item, sortOrder })
   },
   async deleteInstallation(id: string): Promise<void> {
-    if (!supabase) return
-    const { error } = await supabase.from('installations').delete().eq('id', id)
-    if (error) throw error
+    await adminInvoke('delete_installation', { id })
   },
   async syncInstallations(items: InstallationProject[]): Promise<void> {
-    if (!supabase) return
-    const client = supabase
-    const { data: existing, error: readErr } = await client.from('installations').select('id')
-    if (readErr) throw readErr
-    const keep = new Set(items.map((i) => i.id))
-    const removed = ((existing ?? []) as { id: string }[]).map((r) => r.id).filter((id) => !keep.has(id))
-    if (removed.length) {
-      const { error } = await client.from('installations').delete().in('id', removed)
-      if (error) throw error
-    }
-    if (items.length) {
-      const { error } = await client.from('installations').upsert(
-        items.map((item, i) => ({ id: item.id, data: item, sort_order: i })),
-      )
-      if (error) throw error
-    }
+    await adminInvoke('sync_installations', { items })
   },
 }
 
 export function subscribeRemote(onChange: () => void): () => void {
   const client = supabase
   if (!client) return () => {}
-  const tables = ['settings', 'categories', 'products', 'orders', 'installations']
+  const tables = ['categories', 'products', 'installations']
   const channel = client.channel('ags-store-sync')
   for (const table of tables) {
     channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => onChange())

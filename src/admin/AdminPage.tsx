@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { formatNaira } from '../lib/config'
 import { useStore } from '../lib/store'
+import { ADMIN_TOKEN_KEY, getAdminToken, verifyAdminPin } from '../lib/sync'
 import { Link } from '../lib/router'
 import { GlassCard, ShineButton } from '../components/ui'
 import { ThemeToggle } from '../components/ThemeToggle'
@@ -28,7 +29,7 @@ import { SettingsManager } from './SettingsManager'
 import { InstallationManager } from './InstallationManager'
 
 type Tab = 'dashboard' | 'products' | 'categories' | 'orders' | 'installations' | 'settings'
-const AUTH_KEY = 'ags_admin_unlocked'
+const AUTH_KEY = ADMIN_TOKEN_KEY
 
 const TABS: { id: Tab; label: string; short: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
@@ -40,10 +41,11 @@ const TABS: { id: Tab; label: string; short: string; icon: typeof LayoutDashboar
 ]
 
 export function AdminPage() {
-  const { data, saveError, syncStatus, saving, exportData } = useStore()
-  const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem(AUTH_KEY) === '1')
+  const { data, saveError, syncStatus, saving, exportData, refreshAdminOrders } = useStore()
+  const [unlocked, setUnlocked] = useState(() => Boolean(getAdminToken()))
   const [pin, setPin] = useState('')
   const [pinError, setPinError] = useState('')
+  const [loginBusy, setLoginBusy] = useState(false)
   const [tab, setTab] = useState<Tab>('dashboard')
   const [goto, setGoto] = useState('')
 
@@ -57,14 +59,33 @@ export function AdminPage() {
     return () => window.removeEventListener('beforeunload', warn)
   }, [saving])
 
-  const login = (e: FormEvent) => {
+  useEffect(() => {
+    if (!unlocked) return
+    void refreshAdminOrders()
+    const timer = window.setInterval(() => void refreshAdminOrders(), 8000)
+    const onFocus = () => void refreshAdminOrders()
+    window.addEventListener('focus', onFocus)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', onFocus)
+    }
+  }, [unlocked, refreshAdminOrders])
+
+  const login = async (e: FormEvent) => {
     e.preventDefault()
-    if (pin === data.settings.adminPin) {
-      sessionStorage.setItem(AUTH_KEY, '1')
+    if (loginBusy) return
+    setLoginBusy(true)
+    setPinError('')
+    try {
+      const token = await verifyAdminPin(pin)
+      sessionStorage.setItem(AUTH_KEY, token)
       setUnlocked(true)
-      setPinError('')
-    } else {
-      setPinError('Incorrect PIN. Default is 1234 unless changed in Settings.')
+      setPin('')
+      void refreshAdminOrders()
+    } catch (err) {
+      setPinError(err instanceof Error ? err.message : 'Incorrect PIN. Default is 1234 unless changed in Settings.')
+    } finally {
+      setLoginBusy(false)
     }
   }
 
@@ -96,8 +117,8 @@ export function AdminPage() {
                 />
               </label>
               {pinError && <div className="text-center text-xs text-red-300">{pinError}</div>}
-              <ShineButton type="submit" variant="gold" className="w-full !py-3.5">
-                <ShieldCheck className="h-4 w-4" /> Unlock Dashboard
+              <ShineButton type="submit" variant="gold" className="w-full !py-3.5" disabled={loginBusy}>
+                <ShieldCheck className="h-4 w-4" /> {loginBusy ? 'Unlocking...' : 'Unlock Dashboard'}
               </ShineButton>
               <div className="text-center">
                 <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-white/55 hover:text-[#f8c030]">
@@ -151,6 +172,7 @@ export function AdminPage() {
                 sessionStorage.removeItem(AUTH_KEY)
                 setUnlocked(false)
                 setPin('')
+                void refreshAdminOrders()
               }}
               className="glass rounded-full px-2.5 py-2 text-[11px] font-semibold text-white/65 hover:text-white sm:px-3.5 sm:text-xs"
             >

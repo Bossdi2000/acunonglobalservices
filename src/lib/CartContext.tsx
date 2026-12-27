@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { formatNaira, openWhatsApp, waLink } from './config'
 import { useStore, type AdminOrder } from './store'
+import { lookupOrderStatus } from './sync'
 import type { CartItem, GuestOrder } from './types'
 
 const CART_KEY = 'ags_cart_v1'
@@ -54,9 +55,10 @@ function writeJson(key: string, value: unknown) {
 const CartContext = createContext<CartContextValue | null>(null)
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const { productMap, data, addOrder } = useStore()
+  const { productMap, addOrder } = useStore()
   const [items, setItems] = useState<CartItem[]>(() => readJson<CartItem[]>(CART_KEY, []))
   const [orders, setOrders] = useState<GuestOrder[]>(() => readJson<GuestOrder[]>(ORDERS_KEY, []))
+  const [orderStatuses, setOrderStatuses] = useState<Record<string, string>>({})
   const [customer, setCustomerState] = useState<CustomerDetails>(() =>
     readJson<CustomerDetails>(CUSTOMER_KEY, { name: '', phone: '', state: '', address: '', note: '' }),
   )
@@ -66,6 +68,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => writeJson(ORDERS_KEY, orders), [orders])
   useEffect(() => writeJson(CUSTOMER_KEY, customer), [customer])
   useEffect(() => writeJson(CALC_KEY, calcState), [calcState])
+
+  useEffect(() => {
+    if (!orders.length) return
+    let active = true
+    const ids = orders.map((o) => o.id)
+    const poll = async () => {
+      const entries = await Promise.all(
+        ids.map(async (id) => {
+          try {
+            const found = await lookupOrderStatus(id)
+            return found ? ([id, found.status] as const) : null
+          } catch {
+            return null
+          }
+        }),
+      )
+      if (!active) return
+      const next = Object.fromEntries(entries.filter(Boolean) as (readonly [string, string])[])
+      if (Object.keys(next).length) setOrderStatuses((prev) => ({ ...prev, ...next }))
+    }
+    void poll()
+    const timer = window.setInterval(() => void poll(), 10000)
+    const onFocus = () => void poll()
+    window.addEventListener('focus', onFocus)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+      window.removeEventListener('focus', onFocus)
+    }
+  }, [orders.map((o) => o.id).join(',')])
 
   const addToCart = useCallback((productId: string, quantity = 1) => {
     if (!productMap[productId]) return
@@ -190,13 +222,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [validItems, subtotal, customer, setCustomer, orderMessage, addOrder],
   )
 
-  const liveOrders = useMemo(() => {
-    const statusById = Object.fromEntries(data.orders.map((o) => [o.id, o.status]))
-    return orders.map((o) => {
-      const live = statusById[o.id]
-      return live && live !== 'New' ? { ...o, status: live as GuestOrder['status'] } : o
-    })
-  }, [orders, data.orders])
+  const liveOrders = useMemo(
+    () =>
+      orders.map((o) => {
+        const live = orderStatuses[o.id]
+        return live && live !== 'New' ? { ...o, status: live as GuestOrder['status'] } : o
+      }),
+    [orders, orderStatuses],
+  )
 
   const getOrderWaLink = useCallback((order: GuestOrder) => {
     const msg = [
