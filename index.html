@@ -27,6 +27,40 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (function () {
+        var root = document.getElementById('root')
+        var key = 'ags_recover_v1'
+        var retried = sessionStorage.getItem(key) === '1'
+        function reloadFresh() {
+          sessionStorage.setItem(key, '1')
+          location.replace(location.pathname + '?ags_r=' + Date.now())
+        }
+        function fallback() {
+          if (root.childNodes.length || document.getElementById('ags_fallback')) return
+          var div = document.createElement('div')
+          div.id = 'ags_fallback'
+          div.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0a0b08;color:#fff;font-family:Outfit,system-ui,sans-serif;text-align:center;padding:24px;z-index:99999'
+          div.innerHTML = '<div style="max-width:380px"><div style="font-size:28px;font-weight:900;color:#f8c030">AGS ENERGY</div><p style="margin:16px 0;color:#ffffffaa;font-size:14px">The page could not load. Please refresh to get the latest version.</p><button onclick="sessionStorage.removeItem(\'' + key + '\');location.replace(location.pathname+\'?ags_r=\'+Date.now())" style="background:#f0b030;color:#111;border:0;border-radius:999px;padding:12px 26px;font-weight:800;font-size:14px;cursor:pointer">Reload latest</button></div>'
+          document.body.appendChild(div)
+        }
+        window.addEventListener('error', function (e) {
+          if (e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK')) {
+            if (!retried) reloadFresh()
+            else fallback()
+          }
+        }, true)
+        setTimeout(function () {
+          if (root.childNodes.length) {
+            sessionStorage.removeItem(key)
+          } else if (!retried) {
+            reloadFresh()
+          } else {
+            fallback()
+          }
+        }, 8000)
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
