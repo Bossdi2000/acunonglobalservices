@@ -178,32 +178,32 @@ export function OrderManager() {
       <div className="space-y-3">
         {data.orders.map((o) => (
           <GlassCard key={o.id} className="p-4" glow="none">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-display text-sm font-extrabold text-[#f8c030]">{o.id}</span>
                   <span className="text-xs text-white/55">{o.customerName} · {o.state}</span>
-                  {o.customerPhone && <span className="text-xs text-white/40">{o.customerPhone}</span>}
+                  {o.customerPhone && <span className="break-all text-xs text-white/40">{o.customerPhone}</span>}
                 </div>
                 <div className="mt-1 text-[11px] text-white/45">
                   {new Date(o.createdAt).toLocaleString()} · {o.items.length} line item{o.items.length === 1 ? '' : 's'}
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 <select
                   value={o.status}
                   onChange={(e) => updateOrderStatus(o.id, e.target.value as AdminOrder['status'])}
-                  className="glass rounded-full px-3 py-1.5 text-xs font-bold text-white focus:outline-none"
+                  className="glass min-w-0 flex-1 rounded-full px-3 py-2 text-xs font-bold text-white focus:outline-none sm:flex-none"
                 >
                   {STATUSES.map((s) => <option key={s} value={s} className="bg-[#11150e]">{s}</option>)}
                 </select>
-                <button onClick={() => orderWhatsApp(o)} title="Message customer on WhatsApp" className="glass rounded-full p-2 text-[#25d366]">
+                <button onClick={() => orderWhatsApp(o)} title="Message customer on WhatsApp" className="glass shrink-0 rounded-full p-2.5 text-[#25d366]">
                   <MessageCircle className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => { if (window.confirm(`Delete order ${o.id}?`)) deleteOrder(o.id) }}
                   title="Delete order"
-                  className="glass rounded-full p-2 text-red-300"
+                  className="glass shrink-0 rounded-full p-2.5 text-red-300"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

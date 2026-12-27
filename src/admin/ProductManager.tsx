@@ -214,57 +214,47 @@ export function ProductManager() {
         {list.map((p) => {
           const cat = data.categories.find((c) => c.slug === p.category)
           return (
-            <GlassCard key={p.id} className="flex flex-wrap items-center gap-3 p-3" glow="none">
-              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#141a12]">
-                <img src={p.image} alt={p.name} className="h-full w-full object-contain p-1" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[10px] uppercase tracking-wider text-[#f8c030]/75">
-                  {cat?.name ?? p.category} · {p.brand}
+            <GlassCard key={p.id} className="p-3 sm:p-3.5" glow="none">
+              <div className="flex items-start gap-3">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#141a12] sm:h-16 sm:w-16">
+                  <img src={p.image} alt={p.name} className="h-full w-full object-contain p-1" />
                 </div>
-                <div className="truncate text-sm font-bold text-white">{p.name}</div>
-                <div className="mt-0.5 flex flex-wrap gap-1.5 text-[10px] text-white/45">
-                  <span>Stock: {p.stock}</span>
-                  {p.popular && <span className="text-[#f8c030]">· Popular</span>}
-                  {p.isNew && <span className="text-[#5ee68d]">· New</span>}
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] uppercase tracking-wider text-[#f8c030]/75">
+                    {cat?.name ?? p.category} · {p.brand}
+                  </div>
+                  <div className="truncate text-sm font-bold text-white">{p.name}</div>
+                  <div className="mt-0.5 flex flex-wrap gap-1.5 text-[10px] text-white/45">
+                    <span>Stock: {p.stock}</span>
+                    {p.popular && <span className="text-[#f8c030]">• Popular</span>}
+                    {p.isNew && <span className="text-[#5ee68d]">• New</span>}
+                  </div>
+                </div>
+                <div className="hidden shrink-0 gap-1.5 sm:flex">
+                  <button onClick={() => openEdit(p)} className="glass rounded-full p-2 text-[#f8c030] hover:border-[#f0b030]/50" title="Edit product"><Edit3 className="h-4 w-4" /></button>
+                  <button onClick={() => { if (window.confirm(`Delete "${p.name}"?`)) deleteProduct(p.id) }} className="glass rounded-full p-2 text-red-300 hover:border-red-400/50" title="Delete product"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
-              <div className="flex min-w-0 items-center gap-1.5">
-                <span className="text-[11px] text-white/45">Price</span>
-                <input
-                  type="number"
-                  value={priceDrafts[p.id] ?? String(p.price)}
-                  onChange={(e) => setPriceDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))}
-                  className="glass w-24 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#f8c030] focus:border-[#f0b030]/60 focus:outline-none sm:w-28"
-                />
-                {priceDrafts[p.id] !== undefined && priceDrafts[p.id] !== String(p.price) && (
-                  <button
-                    onClick={() => savePrice(p)}
-                    title="Save price"
-                    className="rounded-full bg-[#12b84a]/20 p-1.5 text-[#5ee68d] hover:bg-[#12b84a]/35"
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-              <div className="text-right text-xs font-bold text-white/75">{formatNaira(p.price)}</div>
-              <div className="flex gap-1.5">
-                <button
-                  onClick={() => openEdit(p)}
-                  className="glass rounded-full p-2 text-[#f8c030] hover:border-[#f0b030]/50"
-                  title="Edit product"
-                >
-                  <Edit3 className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={() => {
-                    if (window.confirm(`Delete "${p.name}"?`)) deleteProduct(p.id)
-                  }}
-                  className="glass rounded-full p-2 text-red-300 hover:border-red-400/50"
-                  title="Delete product"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+                <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                  <span className="shrink-0 text-[11px] text-white/45">Price</span>
+                  <input
+                    type="number"
+                    value={priceDrafts[p.id] ?? String(p.price)}
+                    onChange={(e) => setPriceDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))}
+                    className="glass w-full max-w-[9rem] rounded-xl px-2.5 py-2 text-xs font-bold text-[#f8c030] focus:border-[#f0b030]/60 focus:outline-none"
+                  />
+                  {priceDrafts[p.id] !== undefined && priceDrafts[p.id] !== String(p.price) && (
+                    <button onClick={() => savePrice(p)} title="Save price" className="shrink-0 rounded-full bg-[#12b84a]/20 p-2 text-[#5ee68d] hover:bg-[#12b84a]/35">
+                      <Check className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+                <div className="text-xs font-bold text-white/75">{formatNaira(p.price)}</div>
+                <div className="flex gap-1.5 sm:hidden">
+                  <button onClick={() => openEdit(p)} className="glass rounded-full p-2 text-[#f8c030] hover:border-[#f0b030]/50" title="Edit product"><Edit3 className="h-4 w-4" /></button>
+                  <button onClick={() => { if (window.confirm(`Delete "${p.name}"?`)) deleteProduct(p.id) }} className="glass rounded-full p-2 text-red-300 hover:border-red-400/50" title="Delete product"><Trash2 className="h-4 w-4" /></button>
+                </div>
               </div>
             </GlassCard>
           )
