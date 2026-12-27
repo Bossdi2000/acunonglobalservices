@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { motion } from 'framer-motion'
 import {
   AlertTriangle,
@@ -40,12 +40,22 @@ const TABS: { id: Tab; label: string; short: string; icon: typeof LayoutDashboar
 ]
 
 export function AdminPage() {
-  const { data, saveError, exportData } = useStore()
+  const { data, saveError, syncStatus, saving, exportData } = useStore()
   const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem(AUTH_KEY) === '1')
   const [pin, setPin] = useState('')
   const [pinError, setPinError] = useState('')
   const [tab, setTab] = useState<Tab>('dashboard')
   const [goto, setGoto] = useState('')
+
+  useEffect(() => {
+    if (!saving) return
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [saving])
 
   const login = (e: FormEvent) => {
     e.preventDefault()
@@ -123,7 +133,9 @@ export function AdminPage() {
               <div className="font-display truncate text-sm font-extrabold text-white sm:text-lg">
                 {data.settings.shortName} <span className="text-[#f8c030]">Admin</span>
               </div>
-              <div className="truncate text-[9px] text-white/45 sm:text-[10px]">Store Manager - live changes</div>
+              <div className="truncate text-[9px] text-white/45 sm:text-[10px]">
+                {saving ? 'Saving to cloud...' : syncStatus === 'live' ? 'Cloud synced - live changes' : syncStatus === 'offline' ? 'Offline - changes not saved' : 'Connecting to cloud...'}
+              </div>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">

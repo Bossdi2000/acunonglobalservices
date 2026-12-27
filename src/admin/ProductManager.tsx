@@ -115,7 +115,7 @@ function fromForm(f: FormState, categories: { slug: string }[], id?: string): Pr
 }
 
 export function ProductManager() {
-  const { data, addProduct, updateProduct, deleteProduct } = useStore()
+  const { data, addProduct, updateProduct, deleteProduct, saving } = useStore()
   const [search, setSearch] = useState('')
   const [catFilter, setCatFilter] = useState('all')
   const [editing, setEditing] = useState<Product | 'new' | null>(null)
@@ -142,14 +142,14 @@ export function ProductManager() {
     setEditing(p)
   }
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (editing === 'new') {
       const product = fromForm(form, data.categories)
-      addProduct(product)
+      await addProduct(product)
       setSavedId(product.id)
     } else if (editing) {
-      updateProduct(editing.id, fromForm(form, data.categories, editing.id))
+      await updateProduct(editing.id, fromForm(form, data.categories, editing.id))
       setSavedId(editing.id)
     }
     setEditing(null)
@@ -383,8 +383,8 @@ export function ProductManager() {
 
                 <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4 sm:gap-3">
                   <ShineButton type="button" variant="glass" className="w-full sm:w-auto" onClick={() => setEditing(null)}>Cancel</ShineButton>
-                  <ShineButton type="submit" variant="gold" className="w-full sm:w-auto">
-                    <Check className="h-4 w-4" /> {editing === 'new' ? 'Create Product' : 'Save Changes'}
+                  <ShineButton type="submit" variant="gold" disabled={saving} className="w-full sm:w-auto">
+                    <Check className="h-4 w-4" /> {saving ? 'Saving to cloud...' : editing === 'new' ? 'Create Product' : 'Save Changes'}
                   </ShineButton>
                 </div>
               </form>

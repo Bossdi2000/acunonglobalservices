@@ -72,7 +72,7 @@ export function CategoryManager() {
     setTimeout(() => setNotice(''), 2500)
   }
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (editing === 'new') {
       const slug = fromForm(form).slug
@@ -80,14 +80,14 @@ export function CategoryManager() {
         flash('A category with that slug already exists.')
         return
       }
-      addCategory(fromForm(form))
+      await addCategory(fromForm(form))
       flash('Category created')
     } else if (editing) {
       if (form.slug !== editing.slug && data.categories.some((c) => c.slug === form.slug)) {
         flash('A category with that slug already exists.')
         return
       }
-      updateCategory(editing.slug, fromForm(form, editing.slug))
+      await updateCategory(editing.slug, fromForm(form, editing.slug))
       flash('Category updated')
     }
     setEditing(null)

@@ -17,9 +17,9 @@ export function SettingsManager() {
     setTimeout(() => setNotice(''), 3000)
   }
 
-  const save = (e: FormEvent) => {
+  const save = async (e: FormEvent) => {
     e.preventDefault()
-    updateSettings(form)
+    await updateSettings(form)
     flash('Store settings saved')
   }
 
