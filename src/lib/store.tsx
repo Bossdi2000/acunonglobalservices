@@ -4,11 +4,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { BRAND, setActiveWhatsapp } from './config'
 import { CATEGORIES, INSTALLATIONS, PRODUCTS } from './data'
+import { fetchRemoteStore, replaceRemoteStore, seedRemoteStore, subscribeRemote, sync } from './sync'
 import type { Category, InstallationProject, Product } from './types'
 
 const STORE_KEY = 'ags_store_v1'
@@ -129,6 +131,7 @@ interface StoreContextValue {
   data: StoreData
   productMap: Record<string, Product>
   saveError: string | null
+  syncStatus: 'loading' | 'live' | 'offline'
   addProduct: (product: Product) => void
   updateProduct: (id: string, patch: Partial<Product>) => void
   deleteProduct: (id: string) => void
@@ -150,12 +153,72 @@ const StoreContext = createContext<StoreContextValue | null>(null)
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<StoreData>(loadStore)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [syncStatus, setSyncStatus] = useState<'loading' | 'live' | 'offline'>('loading')
+  const dataRef = useRef(data)
+  const busyRef = useRef(0)
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  dataRef.current = data
+
+  const runSync = useCallback((task: () => Promise<void>) => {
+    busyRef.current += 1
+    task()
+      .then(() => setSaveError(null))
+      .catch((e) => setSaveError(`Could not save to the cloud: ${e?.message ?? 'unknown error'}`))
+      .finally(() => {
+        busyRef.current = Math.max(0, busyRef.current - 1)
+      })
+  }, [])
+
+  const refreshRemote = useCallback(async () => {
+    try {
+      const remote = await fetchRemoteStore()
+      if (remote) {
+        setData(remote)
+        setSaveError(null)
+        setSyncStatus('live')
+      }
+    } catch (e) {
+      setSyncStatus('offline')
+      setSaveError(`Cloud sync error: ${e instanceof Error ? e.message : 'offline'}`)
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    fetchRemoteStore()
+      .then(async (remote) => {
+        if (!active) return
+        if (remote) {
+          setData(remote)
+          setSyncStatus('live')
+        } else {
+          await seedRemoteStore(dataRef.current)
+          if (active) setSyncStatus('live')
+        }
+        setSaveError(null)
+      })
+      .catch(() => {
+        if (active) setSyncStatus('offline')
+      })
+
+    const unsubscribe = subscribeRemote(() => {
+      if (busyRef.current > 0) return
+      if (refreshTimer.current) clearTimeout(refreshTimer.current)
+      refreshTimer.current = setTimeout(() => void refreshRemote(), 250)
+    })
+
+    return () => {
+      active = false
+      unsubscribe()
+      if (refreshTimer.current) clearTimeout(refreshTimer.current)
+    }
+  }, [refreshRemote])
 
   useEffect(() => {
     setActiveWhatsapp(data.settings.whatsapp)
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(data))
-      setSaveError(null)
     } catch {
       setSaveError('Browser storage is full. Try smaller images or export a backup.')
     }
@@ -167,57 +230,81 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   )
 
   const addProduct = useCallback((product: Product) => {
+    const next = [product, ...dataRef.current.products]
     setData((prev) => ({ ...prev, products: [product, ...prev.products] }))
-  }, [])
+    runSync(() => sync.upsertProduct(product, next.length - 1 - next.findIndex((p) => p.id === product.id)))
+  }, [runSync])
 
   const updateProduct = useCallback((id: string, patch: Partial<Product>) => {
+    const existing = dataRef.current.products.find((p) => p.id === id)
+    if (!existing) return
+    const updated = { ...existing, ...patch }
+    const idx = dataRef.current.products.findIndex((p) => p.id === id)
     setData((prev) => ({
       ...prev,
-      products: prev.products.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+      products: prev.products.map((p) => (p.id === id ? updated : p)),
     }))
-  }, [])
+    runSync(() => sync.upsertProduct(updated, dataRef.current.products.length - 1 - idx))
+  }, [runSync])
 
   const deleteProduct = useCallback((id: string) => {
     setData((prev) => ({ ...prev, products: prev.products.filter((p) => p.id !== id) }))
-  }, [])
+    runSync(() => sync.deleteProduct(id))
+  }, [runSync])
 
   const addCategory = useCallback((category: Category) => {
     setData((prev) => ({ ...prev, categories: [...prev.categories, category] }))
-  }, [])
+    runSync(() => sync.upsertCategory(category, dataRef.current.categories.length))
+  }, [runSync])
 
   const updateCategory = useCallback((slug: string, patch: Partial<Category>) => {
+    const existing = dataRef.current.categories.find((c) => c.slug === slug)
+    if (!existing) return
+    const updated = { ...existing, ...patch }
+    const idx = dataRef.current.categories.findIndex((c) => c.slug === slug)
     setData((prev) => ({
       ...prev,
-      categories: prev.categories.map((c) => (c.slug === slug ? { ...c, ...patch } : c)),
+      categories: prev.categories.map((c) => (c.slug === slug ? updated : c)),
     }))
-  }, [])
+    runSync(() => sync.upsertCategory(updated, idx))
+  }, [runSync])
 
   const deleteCategory = useCallback((slug: string) => {
     setData((prev) => ({ ...prev, categories: prev.categories.filter((c) => c.slug !== slug) }))
-  }, [])
+    runSync(() => sync.deleteCategory(slug))
+  }, [runSync])
 
   const updateSettings = useCallback((patch: Partial<StoreSettings>) => {
-    setData((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }))
-  }, [])
+    const updated = { ...dataRef.current.settings, ...patch }
+    setData((prev) => ({ ...prev, settings: updated }))
+    runSync(() => sync.saveSettings(updated))
+  }, [runSync])
 
   const setInstallations = useCallback((items: InstallationProject[]) => {
     setData((prev) => ({ ...prev, installations: items }))
-  }, [])
+    runSync(() => sync.syncInstallations(items))
+  }, [runSync])
 
   const addOrder = useCallback((order: AdminOrder) => {
     setData((prev) => ({ ...prev, orders: [order, ...prev.orders] }))
-  }, [])
+    runSync(() => sync.upsertOrder(order))
+  }, [runSync])
 
   const updateOrderStatus = useCallback((id: string, status: AdminOrder['status']) => {
+    const existing = dataRef.current.orders.find((o) => o.id === id)
+    if (!existing) return
+    const updated = { ...existing, status }
     setData((prev) => ({
       ...prev,
-      orders: prev.orders.map((o) => (o.id === id ? { ...o, status } : o)),
+      orders: prev.orders.map((o) => (o.id === id ? updated : o)),
     }))
-  }, [])
+    runSync(() => sync.upsertOrder(updated))
+  }, [runSync])
 
   const deleteOrder = useCallback((id: string) => {
     setData((prev) => ({ ...prev, orders: prev.orders.filter((o) => o.id !== id) }))
-  }, [])
+    runSync(() => sync.deleteOrder(id))
+  }, [runSync])
 
   const exportData = useCallback(() => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
@@ -233,25 +320,37 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const parsed = JSON.parse(json) as Partial<StoreData>
       if (!Array.isArray(parsed.products) || !Array.isArray(parsed.categories)) return false
-      setData({
+      const next: StoreData = {
         products: parsed.products,
         categories: parsed.categories,
         settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
         orders: Array.isArray(parsed.orders) ? parsed.orders : [],
         installations: Array.isArray(parsed.installations) ? parsed.installations : INSTALLATIONS,
+      }
+      setData(next)
+      runSync(async () => {
+        await sync.saveSettings(next.settings)
+        await sync.syncInstallations(next.installations)
+        await replaceRemoteStore(next)
       })
       return true
     } catch {
       return false
     }
-  }, [])
+  }, [runSync])
 
-  const resetData = useCallback(() => setData(DEFAULT_STORE), [])
+  const resetData = useCallback(() => {
+    setData(DEFAULT_STORE)
+    runSync(async () => {
+      await replaceRemoteStore(DEFAULT_STORE)
+    })
+  }, [runSync])
 
   const value: StoreContextValue = {
     data,
     productMap,
     saveError,
+    syncStatus,
     addProduct,
     updateProduct,
     deleteProduct,

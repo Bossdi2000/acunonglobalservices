@@ -1,11 +1,25 @@
-import { CheckCircle2, MapPin, MessageCircle, PackageSearch, ShoppingBag } from 'lucide-react'
+import { useState } from 'react'
+import { CheckCircle2, MapPin, MessageCircle, PackageSearch, Search, ShoppingBag } from 'lucide-react'
 import { formatNaira } from '../lib/config'
+import { useStore } from '../lib/store'
 import { useCart } from '../lib/CartContext'
 import { Link } from '../lib/router'
 import { GlassCard, ShineButton } from '../components/ui'
 
 export function TrackOrderPage() {
   const { orders, getOrderWaLink } = useCart()
+  const { data } = useStore()
+  const [lookup, setLookup] = useState('')
+  const [showLookup, setShowLookup] = useState(false)
+
+  const cloudOrder = lookup.trim()
+    ? data.orders.find((o) => o.id.toLowerCase() === lookup.trim().toLowerCase())
+    : undefined
+
+  const waLink = (id: string) => {
+    const text = `Hello, I want to check the status of order ${id}.`
+    return `https://wa.me/${data.settings.whatsapp}?text=${encodeURIComponent(text)}`
+  }
 
   return (
     <div className="mx-auto max-w-4xl px-4 pt-8 pb-safe sm:px-5">
@@ -16,9 +30,65 @@ export function TrackOrderPage() {
       </div>
       <h1 className="font-display text-3xl font-extrabold text-white sm:text-4xl">My Orders</h1>
       <p className="mt-2 text-sm text-white/60">
-        Orders you place are saved right here in your browser — no account or login needed. Chat with us
-        on WhatsApp for live delivery updates.
+        Orders placed on this device appear here with live status. You can also look up any order by its ID.
       </p>
+
+      <GlassCard className="mt-6 p-4 sm:p-5" glow="gold">
+        <button
+          onClick={() => setShowLookup((v) => !v)}
+          className="flex w-full items-center justify-between text-sm font-bold text-white"
+        >
+          <span className="inline-flex items-center gap-2"><Search className="h-4 w-4 text-[#f8c030]" /> Look up an order by ID</span>
+          <span className="text-[#f8c030]">{showLookup ? 'Hide' : 'Search'}</span>
+        </button>
+        {showLookup && (
+          <div className="mt-4 space-y-3">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                value={lookup}
+                onChange={(e) => setLookup(e.target.value)}
+                placeholder="e.g. AGS-12345678"
+                className="glass min-w-0 flex-1 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none"
+              />
+              <ShineButton variant="gold" className="!py-2.5">Check Status</ShineButton>
+            </div>
+            {lookup.trim() && !cloudOrder && (
+              <p className="text-xs text-white/55">No order found with that ID. Double-check and try again.</p>
+            )}
+            {cloudOrder && (
+              <div className="rounded-2xl border border-[#f0b030]/35 bg-[#f0b030]/10 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-display text-base font-extrabold text-[#f8c030]">{cloudOrder.id}</div>
+                  <span className="rounded-full border border-[#f0b030]/35 bg-[#f0b030]/15 px-3 py-1 text-[11px] font-bold text-[#f8c030]">
+                    {cloudOrder.status}
+                  </span>
+                </div>
+                <div className="mt-2 text-xs text-white/65">
+                  {new Date(cloudOrder.createdAt).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })}
+                  {' · '}{cloudOrder.customerName} · {cloudOrder.state}
+                </div>
+                <div className="mt-3 space-y-1.5 text-xs text-white/70">
+                  {cloudOrder.items.map((i, idx) => (
+                    <div key={idx} className="flex justify-between gap-3">
+                      <span className="truncate">{i.quantity} × {i.name}</span>
+                      <span className="shrink-0 font-semibold text-[#f8c030]">{formatNaira(i.price * i.quantity)}</span>
+                    </div>
+                  ))}
+                  <div className="flex justify-between border-t border-white/10 pt-2 text-sm font-extrabold text-white">
+                    <span>Total</span>
+                    <span className="text-[#f8c030]">{formatNaira(cloudOrder.total)}</span>
+                  </div>
+                </div>
+                <a href={waLink(cloudOrder.id)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block">
+                  <ShineButton variant="whatsapp" className="!py-2 text-xs">
+                    <MessageCircle className="h-4 w-4" /> Ask About This Order
+                  </ShineButton>
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+      </GlassCard>
 
       {!orders.length ? (
         <GlassCard className="mt-8 p-10 text-center" glow="gold">

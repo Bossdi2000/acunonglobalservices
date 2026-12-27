@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { formatNaira, openWhatsApp, waLink } from './config'
-import { useStore } from './store'
+import { useStore, type AdminOrder } from './store'
 import type { CartItem, GuestOrder } from './types'
 
 const CART_KEY = 'ags_cart_v1'
@@ -54,7 +54,7 @@ function writeJson(key: string, value: unknown) {
 const CartContext = createContext<CartContextValue | null>(null)
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const { productMap } = useStore()
+  const { productMap, data, addOrder } = useStore()
   const [items, setItems] = useState<CartItem[]>(() => readJson<CartItem[]>(CART_KEY, []))
   const [orders, setOrders] = useState<GuestOrder[]>(() => readJson<GuestOrder[]>(ORDERS_KEY, []))
   const [customer, setCustomerState] = useState<CustomerDetails>(() =>
@@ -146,9 +146,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!validItems.length) return null
       const d = { ...customer, ...details }
       if (details) setCustomer(details)
+      const id = `AGS-${Date.now().toString().slice(-8)}`
+      const createdAt = new Date().toISOString()
       const order: GuestOrder = {
-        id: `AGS-${Date.now().toString().slice(-8)}`,
-        createdAt: new Date().toISOString(),
+        id,
+        createdAt,
         items: validItems.map((i) => ({
           productId: i.productId,
           name: i.product.name,
@@ -165,12 +167,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
         status: 'Awaiting WhatsApp Confirmation',
         channel: 'WhatsApp',
       }
+      const adminOrder: AdminOrder = {
+        id,
+        createdAt,
+        customerName: d.name || 'WhatsApp Customer',
+        customerPhone: d.phone,
+        state: d.state || 'Lagos',
+        items: validItems.map((i) => ({
+          name: i.product.name,
+          quantity: i.quantity,
+          price: i.product.price,
+        })),
+        total: subtotal,
+        note: [d.address ? `Delivery: ${d.address}` : '', d.note].filter(Boolean).join(' | '),
+        status: 'New',
+      }
+      addOrder(adminOrder)
       setOrders((prev) => [order, ...prev].slice(0, 30))
       openWhatsApp(orderMessage(d))
       return order
     },
-    [validItems, subtotal, customer, setCustomer, orderMessage],
+    [validItems, subtotal, customer, setCustomer, orderMessage, addOrder],
   )
+
+  const liveOrders = useMemo(() => {
+    const statusById = Object.fromEntries(data.orders.map((o) => [o.id, o.status]))
+    return orders.map((o) => {
+      const live = statusById[o.id]
+      return live && live !== 'New' ? { ...o, status: live as GuestOrder['status'] } : o
+    })
+  }, [orders, data.orders])
 
   const getOrderWaLink = useCallback((order: GuestOrder) => {
     const msg = [
@@ -198,7 +224,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     items,
     count,
     subtotal,
-    orders,
+    orders: liveOrders,
     customer,
     calcState,
     addToCart,
