@@ -255,7 +255,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const next = [product, ...dataRef.current.products]
     setData((prev) => ({ ...prev, products: [product, ...prev.products] }))
     dataRef.current = { ...dataRef.current, products: next }
-    return runSync(() => sync.syncProductOrder(next))
+    return runSync(() => sync.upsertProduct(product, -1))
   }, [runSync])
 
   const updateProduct = useCallback((id: string, patch: Partial<Product>) => {
@@ -265,17 +265,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const next = dataRef.current.products.map((p) => (p.id === id ? updated : p))
     setData((prev) => ({ ...prev, products: next }))
     dataRef.current = { ...dataRef.current, products: next }
-    return runSync(() => sync.syncProductOrder(next))
+    return runSync(() => sync.updateProductData(updated))
   }, [runSync])
 
   const deleteProduct = useCallback((id: string) => {
     const next = dataRef.current.products.filter((p) => p.id !== id)
     setData((prev) => ({ ...prev, products: next }))
     dataRef.current = { ...dataRef.current, products: next }
-    return runSync(async () => {
-      await sync.deleteProduct(id)
-      await sync.syncProductOrder(next)
-    })
+    return runSync(() => sync.deleteProduct(id))
   }, [runSync])
 
   const addCategory = useCallback((category: Category) => {
