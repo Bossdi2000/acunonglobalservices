@@ -103,6 +103,14 @@ export const sync = {
     const { error } = await supabase.from('products').delete().eq('id', id)
     if (error) throw error
   },
+  async syncProductOrder(products: Product[]): Promise<void> {
+    if (!supabase) return
+    if (!products.length) return
+    const { error } = await supabase.from('products').upsert(
+      products.map((p, i) => ({ id: p.id, slug: p.slug, category: p.category, data: p, sort_order: i })),
+    )
+    if (error) throw error
+  },
   async upsertCategory(category: Category, sortOrder = 0): Promise<void> {
     if (!supabase) return
     const { error } = await supabase.from('categories').upsert({

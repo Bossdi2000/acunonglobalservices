@@ -254,24 +254,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const addProduct = useCallback((product: Product) => {
     const next = [product, ...dataRef.current.products]
     setData((prev) => ({ ...prev, products: [product, ...prev.products] }))
-    return runSync(() => sync.upsertProduct(product, next.length - 1 - next.findIndex((p) => p.id === product.id)))
+    dataRef.current = { ...dataRef.current, products: next }
+    return runSync(() => sync.syncProductOrder(next))
   }, [runSync])
 
   const updateProduct = useCallback((id: string, patch: Partial<Product>) => {
     const existing = dataRef.current.products.find((p) => p.id === id)
     if (!existing) return Promise.resolve()
     const updated = { ...existing, ...patch }
-    const idx = dataRef.current.products.findIndex((p) => p.id === id)
-    setData((prev) => ({
-      ...prev,
-      products: prev.products.map((p) => (p.id === id ? updated : p)),
-    }))
-    return runSync(() => sync.upsertProduct(updated, dataRef.current.products.length - 1 - idx))
+    const next = dataRef.current.products.map((p) => (p.id === id ? updated : p))
+    setData((prev) => ({ ...prev, products: next }))
+    dataRef.current = { ...dataRef.current, products: next }
+    return runSync(() => sync.syncProductOrder(next))
   }, [runSync])
 
   const deleteProduct = useCallback((id: string) => {
-    setData((prev) => ({ ...prev, products: prev.products.filter((p) => p.id !== id) }))
-    return runSync(() => sync.deleteProduct(id))
+    const next = dataRef.current.products.filter((p) => p.id !== id)
+    setData((prev) => ({ ...prev, products: next }))
+    dataRef.current = { ...dataRef.current, products: next }
+    return runSync(async () => {
+      await sync.deleteProduct(id)
+      await sync.syncProductOrder(next)
+    })
   }, [runSync])
 
   const addCategory = useCallback((category: Category) => {
