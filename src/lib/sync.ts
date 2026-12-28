@@ -148,6 +148,9 @@ export const sync = {
   async upsertInstallation(item: InstallationProject, sortOrder = -1): Promise<void> {
     await adminInvoke('upsert_installation', { item, sortOrder })
   },
+  async updateInstallation(item: InstallationProject): Promise<void> {
+    await adminInvoke('update_installation', { item })
+  },
   async deleteInstallation(id: string): Promise<void> {
     await adminInvoke('delete_installation', { id })
   },

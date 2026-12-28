@@ -1,5 +1,5 @@
 ﻿import { useState, type FormEvent } from 'react'
-import { Image as ImageIcon, PlayCircle, Plus, Trash2, Upload } from 'lucide-react'
+import { Edit3, Image as ImageIcon, PlayCircle, Plus, Trash2, Upload } from 'lucide-react'
 import { compressImage, fileToDataUrl, useStore } from '../lib/store'
 import type { InstallationProject } from '../lib/types'
 import { GlassCard, ShineButton } from '../components/ui'
@@ -19,9 +19,10 @@ function blank(): InstallationProject {
 }
 
 export function InstallationManager() {
-  const { data, addInstallation, deleteInstallation, saving, saveError } = useStore()
+  const { data, addInstallation, updateInstallation, deleteInstallation, saving, saveError } = useStore()
   const items = data.installations ?? []
   const [draft, setDraft] = useState<InstallationProject>(blank)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [mediaError, setMediaError] = useState('')
 
@@ -62,16 +63,35 @@ export function InstallationManager() {
   const add = (e: FormEvent) => {
     e.preventDefault()
     if (!draft.title.trim()) return
-    void addInstallation(draft)
+    if (editingId) {
+      void updateInstallation(draft)
+    } else {
+      void addInstallation(draft)
+    }
+    setEditingId(null)
     setDraft(blank())
   }
 
-  const remove = (id: string) => void deleteInstallation(id)
+  const edit = (item: InstallationProject) => {
+    setDraft(item)
+    setEditingId(item.id)
+    setMediaError('')
+  }
+
+  const cancel = () => {
+    setEditingId(null)
+    setDraft(blank())
+  }
+
+  const remove = (id: string) => {
+    if (editingId === id) cancel()
+    void deleteInstallation(id)
+  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <GlassCard className="p-5 sm:p-6" glow="gold">
-        <h2 className="font-display text-lg font-extrabold text-white">Add Installation Case Study</h2>
+        <h2 className="font-display text-lg font-extrabold text-white">{editingId ? 'Edit Installation Case Study' : 'Add Installation Case Study'}</h2>
         <p className="mt-1 text-xs text-white/55">Upload a photo or short video of work you have done, plus the details.</p>
         <form onSubmit={add} className="mt-4 space-y-3">
           <input value={draft.title} onChange={(e) => set({ title: e.target.value })} placeholder="Project title (e.g. 5kVA Home Solar)" className="glass w-full rounded-2xl px-4 py-3 text-sm text-white placeholder:text-white/40 focus:border-[#f0b030]/50 focus:outline-none" />
@@ -115,9 +135,14 @@ export function InstallationManager() {
             </div>
           )}
 
-          <ShineButton type="submit" variant="gold" className="w-full !py-3" disabled={busy || saving || !draft.title.trim()}>
-            <Plus className="h-4 w-4" /> {saving ? 'Saving to cloud...' : 'Publish Installation'}
-          </ShineButton>
+          <div className="flex gap-2">
+            {editingId && (
+              <ShineButton type="button" variant="glass" className="flex-1 !py-3" onClick={cancel}>Cancel</ShineButton>
+            )}
+            <ShineButton type="submit" variant="gold" className="flex-1 !py-3" disabled={busy || saving || !draft.title.trim()}>
+              {editingId ? <Edit3 className="h-4 w-4" /> : <Plus className="h-4 w-4" />} {saving ? 'Saving to cloud...' : editingId ? 'Save Changes' : 'Publish Installation'}
+            </ShineButton>
+          </div>
         </form>
       </GlassCard>
 
@@ -142,6 +167,9 @@ export function InstallationManager() {
                 <div className="truncate font-display text-sm font-bold text-white">{item.title}</div>
                 <div className="truncate text-[11px] text-white/50">{item.location} • {item.systemSize}</div>
               </div>
+              <button onClick={() => edit(item)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#f0b030]/30 bg-[#f8c030]/10 text-[#f8c030] hover:bg-[#f8c030]/20" aria-label="Edit">
+                <Edit3 className="h-4 w-4" />
+              </button>
               <button onClick={() => remove(item.id)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-red-400/30 bg-red-500/10 text-red-300 hover:bg-red-500/20" aria-label="Delete">
                 <Trash2 className="h-4 w-4" />
               </button>

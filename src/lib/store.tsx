@@ -142,6 +142,7 @@ interface StoreContextValue {
   updateSettings: (patch: Partial<StoreSettings>) => Promise<void>
   refreshAdminOrders: () => Promise<void>
   addInstallation: (item: InstallationProject) => Promise<void>
+  updateInstallation: (item: InstallationProject) => Promise<void>
   deleteInstallation: (id: string) => Promise<void>
   setInstallations: (items: InstallationProject[]) => Promise<void>
   addOrder: (order: AdminOrder) => Promise<void>
@@ -294,8 +295,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [runSync])
 
   const addCategory = useCallback((category: Category) => {
-    setData((prev) => ({ ...prev, categories: [...prev.categories, category] }))
-    return runSync(() => sync.upsertCategory(category, dataRef.current.categories.length))
+    const next = [...dataRef.current.categories, category]
+    setData((prev) => ({ ...prev, categories: next }))
+    dataRef.current = { ...dataRef.current, categories: next }
+    return runSync(() => sync.upsertCategory(category, next.length - 1))
   }, [runSync])
 
   const updateCategory = useCallback((slug: string, patch: Partial<Category>) => {
@@ -303,15 +306,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!existing) return Promise.resolve()
     const updated = { ...existing, ...patch }
     const idx = dataRef.current.categories.findIndex((c) => c.slug === slug)
-    setData((prev) => ({
-      ...prev,
-      categories: prev.categories.map((c) => (c.slug === slug ? updated : c)),
-    }))
+    const next = dataRef.current.categories.map((c) => (c.slug === slug ? updated : c))
+    setData((prev) => ({ ...prev, categories: next }))
+    dataRef.current = { ...dataRef.current, categories: next }
     return runSync(() => sync.upsertCategory(updated, idx))
   }, [runSync])
 
   const deleteCategory = useCallback((slug: string) => {
-    setData((prev) => ({ ...prev, categories: prev.categories.filter((c) => c.slug !== slug) }))
+    const next = dataRef.current.categories.filter((c) => c.slug !== slug)
+    setData((prev) => ({ ...prev, categories: next }))
+    dataRef.current = { ...dataRef.current, categories: next }
     return runSync(() => sync.deleteCategory(slug))
   }, [runSync])
 
@@ -326,6 +330,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setData((prev) => ({ ...prev, installations: [item, ...prev.installations] }))
     dataRef.current = { ...dataRef.current, installations: next }
     return runSync(() => sync.upsertInstallation(item, -1))
+  }, [runSync])
+
+  const updateInstallation = useCallback((item: InstallationProject) => {
+    const next = dataRef.current.installations.map((i) => (i.id === item.id ? item : i))
+    setData((prev) => ({ ...prev, installations: next }))
+    dataRef.current = { ...dataRef.current, installations: next }
+    return runSync(() => sync.updateInstallation(item))
   }, [runSync])
 
   const deleteInstallation = useCallback((id: string) => {
@@ -412,6 +423,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updateSettings,
     refreshAdminOrders,
     addInstallation,
+    updateInstallation,
     deleteInstallation,
     setInstallations,
     addOrder,

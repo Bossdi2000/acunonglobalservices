@@ -33,12 +33,16 @@ Deno.serve(async (req) => {
       }
       case 'update_product_data': {
         const { product } = payload
-        check(await db.from('products').update({ slug: product.slug, category: product.category, data: product, updated_at: new Date().toISOString() }).eq('id', product.id).error)
-        return json({ ok: true })
+        const { data, error } = await db.from('products').update({ slug: product.slug, category: product.category, data: product, updated_at: new Date().toISOString() }).eq('id', product.id).select('id')
+        check(error)
+        if (!data?.length) return json({ error: 'Product not found' }, 404)
+        return json({ ok: true, rows: data })
       }
       case 'delete_product': {
-        check(await db.from('products').delete().eq('id', payload.id).error)
-        return json({ ok: true })
+        const { data, error } = await db.from('products').delete().eq('id', payload.id).select('id')
+        check(error)
+        if (!data?.length) return json({ error: 'Product not found' }, 404)
+        return json({ ok: true, rows: data })
       }
       case 'upsert_category': {
         const { category, sortOrder } = payload
@@ -48,12 +52,16 @@ Deno.serve(async (req) => {
       }
       case 'update_category': {
         const { category, sortOrder, slug } = payload
-        check(await db.from('categories').update({ data: category, sort_order: sortOrder ?? 0, updated_at: new Date().toISOString() }).eq('slug', slug).error)
-        return json({ ok: true })
+        const { data, error } = await db.from('categories').update({ data: category, sort_order: sortOrder ?? 0, updated_at: new Date().toISOString() }).eq('slug', slug).select('slug')
+        check(error)
+        if (!data?.length) return json({ error: 'Category not found' }, 404)
+        return json({ ok: true, rows: data })
       }
       case 'delete_category': {
-        check(await db.from('categories').delete().eq('slug', payload.slug).error)
-        return json({ ok: true })
+        const { data, error } = await db.from('categories').delete().eq('slug', payload.slug).select('slug')
+        check(error)
+        if (!data?.length) return json({ error: 'Category not found' }, 404)
+        return json({ ok: true, rows: data })
       }
       case 'save_settings': {
         const { data: existing, error: readErr } = await db.from('settings').select('data').eq('id', 'main').maybeSingle()
@@ -68,12 +76,22 @@ Deno.serve(async (req) => {
       }
       case 'upsert_installation': {
         const { item, sortOrder } = payload
-        check(await db.from('installations').upsert({ id: item.id, data: item, sort_order: sortOrder ?? -1 }).error)
-        return json({ ok: true })
+        const { data, error } = await db.from('installations').upsert({ id: item.id, data: item, sort_order: sortOrder ?? -1 }).select('id')
+        check(error)
+        return json({ ok: true, rows: data ?? [] })
+      }
+      case 'update_installation': {
+        const { item } = payload
+        const { data, error } = await db.from('installations').update({ data: item }).eq('id', item.id).select('id')
+        check(error)
+        if (!data?.length) return json({ error: 'Installation not found' }, 404)
+        return json({ ok: true, rows: data })
       }
       case 'delete_installation': {
-        check(await db.from('installations').delete().eq('id', payload.id).error)
-        return json({ ok: true })
+        const { data, error } = await db.from('installations').delete().eq('id', payload.id).select('id')
+        check(error)
+        if (!data?.length) return json({ error: 'Installation not found' }, 404)
+        return json({ ok: true, rows: data })
       }
       case 'sync_installations': {
         const items = payload.items ?? []
@@ -87,12 +105,15 @@ Deno.serve(async (req) => {
       }
       case 'upsert_order': {
         const { order } = payload
-        check(await db.from('orders').upsert({ id: order.id, status: order.status ?? 'New', data: order, created_at: order.createdAt ?? new Date().toISOString() }).error)
-        return json({ ok: true })
+        const { data, error } = await db.from('orders').upsert({ id: order.id, status: order.status ?? 'New', data: order, created_at: order.createdAt ?? new Date().toISOString() }).select('id')
+        check(error)
+        return json({ ok: true, rows: data ?? [] })
       }
       case 'delete_order': {
-        check(await db.from('orders').delete().eq('id', payload.id).error)
-        return json({ ok: true })
+        const { data, error } = await db.from('orders').delete().eq('id', payload.id).select('id')
+        check(error)
+        if (!data?.length) return json({ error: 'Order not found' }, 404)
+        return json({ ok: true, rows: data })
       }
       case 'seed_store': {
         const store = payload.data
@@ -129,6 +150,7 @@ Deno.serve(async (req) => {
         return json({ error: 'Unknown action' }, 400)
     }
   } catch (e) {
-    return json({ error: e instanceof Error ? e.message : 'Admin action failed' }, 500)
+    const message = e && typeof e === 'object' && 'message' in e ? String(e.message) : String(e)
+    return json({ error: message || 'Admin action failed' }, 500)
   }
 })
