@@ -27,8 +27,9 @@ Deno.serve(async (req) => {
       }
       case 'upsert_product': {
         const { product, sortOrder } = payload
-        check(await db.from('products').upsert({ id: product.id, slug: product.slug, category: product.category, data: product, sort_order: sortOrder ?? 0 }).error)
-        return json({ ok: true })
+        const { data, error } = await db.from('products').upsert({ id: product.id, slug: product.slug, category: product.category, data: product, sort_order: sortOrder ?? 0 }).select('id')
+        check(error)
+        return json({ ok: true, rows: data ?? [] })
       }
       case 'update_product_data': {
         const { product } = payload
@@ -41,8 +42,9 @@ Deno.serve(async (req) => {
       }
       case 'upsert_category': {
         const { category, sortOrder } = payload
-        check(await db.from('categories').upsert({ slug: category.slug, data: category, sort_order: sortOrder ?? 0 }).error)
-        return json({ ok: true })
+        const { data, error } = await db.from('categories').upsert({ slug: category.slug, data: category, sort_order: sortOrder ?? 0 }).select('slug, sort_order')
+        check(error)
+        return json({ ok: true, rows: data ?? [] })
       }
       case 'update_category': {
         const { category, sortOrder, slug } = payload
@@ -60,8 +62,9 @@ Deno.serve(async (req) => {
         const incoming = payload.settings as Record<string, unknown>
         const next = { ...current, ...incoming }
         if (!incoming.adminPin) next.adminPin = current.adminPin ?? '1234'
-        check(await db.from('settings').upsert({ id: 'main', data: next, updated_at: new Date().toISOString() }).error)
-        return json({ ok: true })
+        const { data: up, error: upErr } = await db.from('settings').upsert({ id: 'main', data: next, updated_at: new Date().toISOString() }).select('id, updated_at').maybeSingle()
+        check(upErr)
+        return json({ ok: true, id: up?.id ?? null, updated_at: up?.updated_at ?? null })
       }
       case 'upsert_installation': {
         const { item, sortOrder } = payload

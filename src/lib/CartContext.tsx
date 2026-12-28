@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { formatNaira, openWhatsApp, waLink } from './config'
 import { useStore, type AdminOrder } from './store'
-import { lookupOrderStatus } from './sync'
+import { lookupOrderStatus, placeOrder } from './sync'
 import type { CartItem, GuestOrder } from './types'
 
 const CART_KEY = 'ags_cart_v1'
@@ -214,7 +214,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         note: [d.address ? `Delivery: ${d.address}` : '', d.note].filter(Boolean).join(' | '),
         status: 'New',
       }
-      addOrder(adminOrder)
+      void placeOrder(adminOrder).catch(() => void addOrder(adminOrder))
       setOrders((prev) => [order, ...prev].slice(0, 30))
       openWhatsApp(orderMessage(d))
       return order

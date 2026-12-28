@@ -73,6 +73,11 @@ export async function lookupOrderStatus(id: string): Promise<TrackedOrder | null
   return order
 }
 
+export async function placeOrder(order: AdminOrder): Promise<void> {
+  if (!supabase) return
+  await fnRequest('place-order', { order })
+}
+
 function rowsToArray<T>(rows: Row[] | null | undefined): T[] {
   return (rows ?? [])
     .slice()
